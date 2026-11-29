@@ -3,7 +3,9 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import { useState } from "react";
 import { sections } from "../data/navigation";
+import { usePersona } from "../context/persona";
 import BrandMark from "./BrandMark";
+import IdentitySwitch from "./IdentitySwitch";
 import ThemeToggle from "./ThemeToggle";
 
 type Props = {
@@ -13,6 +15,7 @@ type Props = {
 
 export default function NavigationBar({ active, onNavigate }: Props) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const { identity } = usePersona();
 
   const handleNavigate = (id: string) => {
     onNavigate(id);
@@ -26,14 +29,17 @@ export default function NavigationBar({ active, onNavigate }: Props) {
     <>
       <header className="github-topbar hidden md:block">
         <div className="github-topbar-inner">
-          <button
-            onClick={() => handleNavigate("profile")}
-            className="github-wordmark w-[10.5rem]"
-            aria-label="Go to profile overview"
-          >
-            <BrandMark size={20} />
-            <span>{activeLabel === "profile" ? "Overview" : "Christine Mosqueda"}</span>
-          </button>
+          <div className="github-wordmark w-[11.5rem]">
+            <button
+              type="button"
+              onClick={() => handleNavigate("profile")}
+              className="github-wordmark-brand"
+              aria-label="Go to profile overview"
+            >
+              <BrandMark size={20} />
+            </button>
+            <IdentitySwitch className="github-wordmark-identity" showHint={false} />
+          </div>
           <nav className="github-tabs" aria-label="Portfolio sections">
             {navSections.map(({ id, label }, index) => {
               const isActive = active === id;
@@ -60,7 +66,7 @@ export default function NavigationBar({ active, onNavigate }: Props) {
 
       <div className="fixed inset-x-0 top-0 z-[50] flex items-center justify-between px-4 py-3.5 md:hidden">
         <div className="github-mobile-brand" aria-live="polite">
-          <BrandMark size={16} /> <span>cmosqueda / README</span>
+          <BrandMark size={16} /> <span>{identity.filePath}</span>
         </div>
         <button
           type="button"

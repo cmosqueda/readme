@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { X } from "lucide-react";
-import profilePic from "../assets/glorious-goat.jpg";
+import { usePersona } from "../context/persona";
 import { fadeScale } from "../lib/motion";
 
 type Props = {
@@ -11,6 +11,7 @@ type Props = {
 
 export default function ProfilePhotoPreview({ sizeClassName }: Props) {
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
+  const { identity } = usePersona();
   const isCircular = sizeClassName.includes("github-avatar");
 
   useEffect(() => {
@@ -29,7 +30,7 @@ export default function ProfilePhotoPreview({ sizeClassName }: Props) {
       <motion.button
         type="button"
         onClick={() => setIsPreviewOpen(true)}
-        aria-label="View Christine Mosqueda's full profile picture"
+        aria-label={`View ${identity.name}'s full profile picture`}
         initial={{ opacity: 0, scale: 0.96 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.5, ease: "easeOut" }}
@@ -39,8 +40,8 @@ export default function ProfilePhotoPreview({ sizeClassName }: Props) {
           className={`orbital-avatar-frame relative ${sizeClassName} flex items-center justify-center overflow-hidden ${isCircular ? "rounded-full" : "rounded-2xl"}`}
         >
           <img
-            src={profilePic}
-            alt="Christine Mosqueda, known as Tine Mosqueda and Rocket Puncher"
+            src={identity.avatar}
+            alt={`${identity.name}, also known as ${identity.moniker}`}
             className="h-full w-full object-cover"
           />
           <div className="absolute inset-0 flex items-center justify-center bg-[#03060c]/60 opacity-0 transition-opacity group-hover:opacity-100">
@@ -74,8 +75,8 @@ export default function ProfilePhotoPreview({ sizeClassName }: Props) {
                 <X size={18} />
               </button>
               <img
-                src={profilePic}
-                alt="Christine Mosqueda profile preview"
+                src={identity.avatar}
+                alt={`${identity.name} profile preview`}
                 onClick={(event) => event.stopPropagation()}
                 className="max-h-[85vh] max-w-[85vw] rounded-2xl border border-[color:var(--orb-rim)] bg-[color:var(--orb-panel)] object-contain p-1 shadow-2xl"
               />

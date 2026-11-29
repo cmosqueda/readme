@@ -26,12 +26,26 @@
     />
     <script>
       (() => {
+        let persona = "christine";
+        let theme = "dark";
         try {
+          const fromUrl = new URLSearchParams(window.location.search).get("persona");
+          const savedPersona = localStorage.getItem("portfolio-persona");
+          if (fromUrl === "rocket" || fromUrl === "rocket-puncher") persona = "rocket";
+          else if (fromUrl === "christine") persona = "christine";
+          else if (savedPersona === "rocket") persona = "rocket";
           const savedTheme = localStorage.getItem("portfolio-theme");
-          const theme = savedTheme === "dark" || savedTheme === "light" ? savedTheme : "dark";
-          document.documentElement.dataset.theme = theme;
+          theme = persona === "rocket"
+            ? "dark"
+            : savedTheme === "light" || savedTheme === "dark" ? savedTheme : "dark";
         } catch {
-          document.documentElement.dataset.theme = "dark";
+          theme = "dark";
+        }
+        document.documentElement.dataset.persona = persona;
+        document.documentElement.dataset.theme = theme;
+        const themeColor = document.querySelector('meta[name="theme-color"]');
+        if (themeColor) {
+          themeColor.setAttribute("content", persona === "rocket" ? "#0c020a" : theme === "light" ? "#eef3f9" : "#03060c");
         }
       })();
     </script>

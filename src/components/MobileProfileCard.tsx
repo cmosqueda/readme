@@ -1,9 +1,12 @@
 import { memo } from "react";
-import { identity } from "../data/identity";
+import { usePersona } from "../context/persona";
+import IdentitySwitch from "./IdentitySwitch";
 import ProfilePhotoPreview from "./ProfilePhotoPreview";
 import StatusBadge from "./StatusBadge";
 
 export default memo(function MobileProfileCard() {
+  const { identity } = usePersona();
+
   return (
     <aside className="github-mobile-profile orbital-mobile-profile mx-auto w-full max-w-5xl md:hidden">
       <div className="flex items-center gap-4">
@@ -11,9 +14,11 @@ export default memo(function MobileProfileCard() {
         <div className="min-w-0">
           <span className="orbital-sys-pill mb-1.5">
             <span className="orbital-live-dot" aria-hidden="true" />
-            SYS.ANALYST
+            {identity.roleLabel}
           </span>
-          <p className="text-xl font-bold tracking-tight">{identity.name}</p>
+          <p className="text-xl font-bold tracking-tight">
+            <IdentitySwitch />
+          </p>
           <p className="github-muted font-mono text-xs">
             {identity.systemLabel} · {identity.moniker}
           </p>

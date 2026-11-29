@@ -15,9 +15,9 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useProfileStatus } from "../data/status";
-import { identity } from "../data/identity";
+import { personas } from "../data/identity";
+import { usePersona } from "../context/persona";
 import { contactLinks } from "../data/contact";
-import profilePic from "../assets/glorious-goat.jpg";
 import { renderStatusIcon } from "../lib/statusIcons";
 
 interface StatusTicketModalProps {
@@ -68,6 +68,7 @@ const ticketTypes: TicketOption[] = [
 
 export default function StatusTicketModal({ open, onClose }: StatusTicketModalProps) {
   const [status] = useProfileStatus();
+  const { identity } = usePersona();
   const [type, setType] = useState<TicketType>("commission");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -94,7 +95,7 @@ export default function StatusTicketModal({ open, onClose }: StatusTicketModalPr
   const currentType = ticketTypes.find((t) => t.id === type) || ticketTypes[0];
 
   const formattedTicket = `[COMMISSION / INQUIRY TICKET]
-To: ${identity.name} (${identity.systemLabel})
+To: ${personas.christine.name} (${personas.christine.systemLabel})
 Inquiry Type: ${currentType.label}
 From: ${name || "Anonymous / Client"} (${email || "No email provided"})
 Subject: ${subject || "(No subject)"}
@@ -171,7 +172,7 @@ Sent via ${identity.name}'s Portfolio Status Ticket Portal`;
             <div className="flex items-center gap-3 min-w-0">
               <div className="relative shrink-0">
                 <img
-                  src={profilePic}
+                  src={identity.avatar}
                   alt={identity.name}
                   className="h-11 w-11 rounded-full border border-[var(--gh-border)] object-cover"
                 />

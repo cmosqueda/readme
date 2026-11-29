@@ -7,12 +7,15 @@ import type { ReactNode } from "react";
 import { getProjectBySlug, getProjectPosition } from "../lib/content";
 import { fadeInUp } from "../lib/motion";
 import { setPageSeo } from "../lib/seo";
+import { usePersona } from "../context/persona";
+import IdentitySwitch from "./IdentitySwitch";
 import { MarkdownPre } from "./MermaidDiagram";
 import ThemeToggle from "./ThemeToggle";
 
 export default function ProjectPage() {
   const { slug } = useParams<{ slug: string }>();
   const [showBackToTop, setShowBackToTop] = useState(false);
+  const { identity } = usePersona();
   const [readingProgress, setReadingProgress] = useState(0);
   const project = getProjectBySlug(slug);
   const { previousSlug, nextSlug } = useMemo(() => getProjectPosition(slug), [slug]);
@@ -73,7 +76,7 @@ export default function ProjectPage() {
         <div className="github-repository-header">
           <div className="github-file-bar">
             <BookOpen size={16} />
-            <span>cmosqueda / {project.slug}</span>
+            <span>{identity.filePath.split(" / ")[0]} / {project.slug}</span>
             <span className={`orbital-status-pill ${isLive ? "orbital-status-pill--live" : "orbital-status-pill--stable"}`}>
               {isLive && <span className="orbital-live-dot" aria-hidden="true" />}
               {project.status}
@@ -81,7 +84,7 @@ export default function ProjectPage() {
           </div>
           <h1 className="github-detail-title mt-5">{project.title}</h1>
           <p className="github-detail-description">{project.description}</p>
-          <p className="github-muted mt-3 font-mono text-xs">Case study by Christine Mosqueda · {project.role}</p>
+          <p className="github-muted mt-3 font-mono text-xs">Case study by <IdentitySwitch showHint={false} /> · {project.role}</p>
           <div className="mt-5 flex flex-wrap gap-2">{project.tools.map((tool) => <span className="github-topic" key={tool}>{tool}</span>)}</div>
         </div>
         {project.coverImage && <img src={project.coverImage} alt="" className="mt-6 aspect-[2/1] w-full rounded-xl border border-[color:var(--gh-border)] object-cover" />}

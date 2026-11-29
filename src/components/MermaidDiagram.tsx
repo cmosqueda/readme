@@ -71,16 +71,21 @@ export default function MermaidDiagram({ chart }: { chart: string }) {
   const [theme, setTheme] = useState(() =>
     document.documentElement.dataset.theme === "dark" ? "dark" : "light",
   );
+  const [rocket, setRocket] = useState(
+    () => document.documentElement.dataset.persona === "rocket",
+  );
 
   const kind = detectDiagramKind(chart);
 
   useEffect(() => {
-    const observer = new MutationObserver(() =>
-      setTheme(document.documentElement.dataset.theme === "dark" ? "dark" : "light"),
-    );
+    const update = () => {
+      setTheme(document.documentElement.dataset.theme === "dark" ? "dark" : "light");
+      setRocket(document.documentElement.dataset.persona === "rocket");
+    };
+    const observer = new MutationObserver(update);
     observer.observe(document.documentElement, {
       attributes: true,
-      attributeFilter: ["data-theme"],
+      attributeFilter: ["data-theme", "data-persona"],
     });
     return () => observer.disconnect();
   }, []);
@@ -121,32 +126,44 @@ export default function MermaidDiagram({ chart }: { chart: string }) {
           fontSize: "13.5px",
           darkMode: dark,
           background: "transparent",
-          primaryColor: dark ? "#0b1629" : "#ffffff",
-          primaryBorderColor: dark ? "#3b82f6" : "#2563eb",
-          primaryTextColor: dark ? "#eef4fc" : "#0f172a",
-          secondaryColor: dark ? "#07101f" : "#f1f5f9",
-          secondaryBorderColor: dark ? "#38bdf8" : "#0284c7",
-          secondaryTextColor: dark ? "#cbd5e1" : "#334155",
-          tertiaryColor: dark ? "#040811" : "#e6edf6",
-          tertiaryBorderColor: dark ? "rgba(96, 165, 250, 0.35)" : "rgba(37, 99, 235, 0.3)",
-          tertiaryTextColor: dark ? "#9fb0c7" : "#475569",
-          lineColor: dark ? "#60a5fa" : "#2563eb",
-          textColor: dark ? "#eef4fc" : "#0f172a",
-          mainBkg: dark ? "#0b1629" : "#ffffff",
-          nodeBorder: dark ? "#3b82f6" : "#2563eb",
-          clusterBkg: dark ? "rgba(11, 20, 36, 0.58)" : "rgba(241, 245, 249, 0.72)",
-          clusterBorder: dark ? "rgba(96, 165, 250, 0.34)" : "rgba(37, 99, 235, 0.28)",
-          edgeLabelBackground: dark ? "#070d18" : "#f8fafd",
-          titleColor: dark ? "#60a5fa" : "#1d4ed8",
-          actorBkg: dark ? "#0b1629" : "#ffffff",
-          actorBorder: dark ? "#3b82f6" : "#2563eb",
-          actorTextColor: dark ? "#eef4fc" : "#0f172a",
-          signalColor: dark ? "#60a5fa" : "#2563eb",
-          signalTextColor: dark ? "#eef4fc" : "#0f172a",
+          primaryColor: rocket ? "#2a0b1e" : dark ? "#0b1629" : "#ffffff",
+          primaryBorderColor: rocket ? "#fb7185" : dark ? "#3b82f6" : "#2563eb",
+          primaryTextColor: rocket ? "#fff1f8" : dark ? "#eef4fc" : "#0f172a",
+          secondaryColor: rocket ? "#1a0715" : dark ? "#07101f" : "#f1f5f9",
+          secondaryBorderColor: rocket ? "#f472b6" : dark ? "#38bdf8" : "#0284c7",
+          secondaryTextColor: rocket ? "#fecdd3" : dark ? "#cbd5e1" : "#334155",
+          tertiaryColor: rocket ? "#0d020a" : dark ? "#040811" : "#e6edf6",
+          tertiaryBorderColor: rocket
+            ? "rgba(244, 114, 182, 0.35)"
+            : dark
+              ? "rgba(96, 165, 250, 0.35)"
+              : "rgba(37, 99, 235, 0.3)",
+          tertiaryTextColor: rocket ? "#f9a8d4" : dark ? "#9fb0c7" : "#475569",
+          lineColor: rocket ? "#f472b6" : dark ? "#60a5fa" : "#2563eb",
+          textColor: rocket ? "#fff1f8" : dark ? "#eef4fc" : "#0f172a",
+          mainBkg: rocket ? "#2a0b1e" : dark ? "#0b1629" : "#ffffff",
+          nodeBorder: rocket ? "#fb7185" : dark ? "#3b82f6" : "#2563eb",
+          clusterBkg: rocket
+            ? "rgba(42, 11, 30, 0.58)"
+            : dark
+              ? "rgba(11, 20, 36, 0.58)"
+              : "rgba(241, 245, 249, 0.72)",
+          clusterBorder: rocket
+            ? "rgba(244, 114, 182, 0.34)"
+            : dark
+              ? "rgba(96, 165, 250, 0.34)"
+              : "rgba(37, 99, 235, 0.28)",
+          edgeLabelBackground: rocket ? "#140611" : dark ? "#070d18" : "#f8fafd",
+          titleColor: rocket ? "#fb7185" : dark ? "#60a5fa" : "#1d4ed8",
+          actorBkg: rocket ? "#2a0b1e" : dark ? "#0b1629" : "#ffffff",
+          actorBorder: rocket ? "#fb7185" : dark ? "#3b82f6" : "#2563eb",
+          actorTextColor: rocket ? "#fff1f8" : dark ? "#eef4fc" : "#0f172a",
+          signalColor: rocket ? "#f472b6" : dark ? "#60a5fa" : "#2563eb",
+          signalTextColor: rocket ? "#fff1f8" : dark ? "#eef4fc" : "#0f172a",
         },
       });
 
-      const renderId = `mermaid-${diagramId}-${theme}-${look}`;
+      const renderId = `mermaid-${diagramId}-${theme}-${look}-${rocket ? "rocket" : "base"}`;
       const { svg: renderedSvg } = await mermaid.render(renderId, chart);
       if (!cancelled) {
         setSvg(renderedSvg);
@@ -163,7 +180,7 @@ export default function MermaidDiagram({ chart }: { chart: string }) {
     return () => {
       cancelled = true;
     };
-  }, [chart, diagramId, look, theme]);
+  }, [chart, diagramId, look, theme, rocket]);
 
   const handleCopy = async () => {
     try {

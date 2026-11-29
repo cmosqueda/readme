@@ -10,6 +10,8 @@ import ExperienceSection from "../components/ExperienceSection";
 import ContactSection from "../components/ContactSection";
 import BlogSection from "../components/BlogSection";
 import { sections } from "../data/navigation";
+import { usePersona } from "../context/persona";
+import RocketGame from "../components/RocketGame";
 import { setPageSeo } from "../lib/seo";
 
 const sectionComponents: Record<string, React.ReactNode> = {
@@ -25,15 +27,19 @@ export default function Home() {
   const scrollRootRef = useRef<HTMLElement>(null);
   const location = useLocation();
   const navigate = useNavigate();
+  const { persona } = usePersona();
 
   useEffect(() => {
     setPageSeo({
-      title: "Christine Mosqueda | Product Systems Analyst Portfolio",
+      title:
+        persona === "rocket"
+          ? "Rocket Puncher | Flight Mode Portfolio Game"
+          : "Christine Mosqueda | Product Systems Analyst Portfolio",
       description:
         "Christine Mosqueda, known as Tine Mosqueda and Rocket Puncher — Product Systems Analyst portfolio featuring user research, workflow design, system requirements, QA validation, and product delivery.",
       path: "/",
     });
-  }, []);
+  }, [persona]);
 
   useEffect(() => {
     const id = location.hash.slice(1);
@@ -67,6 +73,14 @@ export default function Home() {
 
     return () => observer.disconnect();
   }, []);
+
+  if (persona === "rocket") {
+    return (
+      <div className="app-shell h-dvh overflow-hidden bg-[color:var(--orb-void)]">
+        <RocketGame />
+      </div>
+    );
+  }
 
   return (
     <div className="app-shell flex h-screen">

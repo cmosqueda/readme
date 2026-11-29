@@ -1,10 +1,13 @@
 import { memo } from "react";
-import { identity } from "../data/identity";
+import { usePersona } from "../context/persona";
+import IdentitySwitch from "./IdentitySwitch";
 import ProfilePhotoPreview from "./ProfilePhotoPreview";
 import StatusBadge from "./StatusBadge";
 import StrengthMarquee from "./StrengthMarquee";
 
 export default memo(function Sidebar() {
+  const { identity } = usePersona();
+
   return (
     <aside className="github-sidebar relative z-10 hidden w-72 flex-col justify-between px-7 py-9 md:flex">
       <div className="flex flex-col gap-6">
@@ -18,11 +21,13 @@ export default memo(function Sidebar() {
           <div className="flex items-center justify-between gap-2 pb-0.5">
             <span className="orbital-sys-pill">
               <span className="orbital-live-dot" aria-hidden="true" />
-              SYS.ANALYST
+              {identity.roleLabel}
             </span>
             <span className="font-mono text-[10px] github-muted">PH · UTC+8</span>
           </div>
-          <p className="text-[1.42rem] font-bold leading-tight tracking-tight">{identity.name}</p>
+          <p className="text-[1.42rem] font-bold leading-tight tracking-tight">
+            <IdentitySwitch />
+          </p>
           <p className="github-muted font-mono text-xs">
             {identity.systemLabel} · {identity.moniker}
           </p>

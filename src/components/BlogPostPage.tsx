@@ -7,6 +7,8 @@ import ReactMarkdown from "react-markdown";
 import { getBlogBySlug, getBlogPosition } from "../lib/content";
 import { fadeInUp } from "../lib/motion";
 import { setPageSeo } from "../lib/seo";
+import { usePersona } from "../context/persona";
+import IdentitySwitch from "./IdentitySwitch";
 import { MarkdownPre } from "./MermaidDiagram";
 import ThemeToggle from "./ThemeToggle";
 
@@ -27,6 +29,7 @@ const blogMarkdownComponents = {
 export default function BlogPostPage() {
   const { slug } = useParams<{ slug: string }>();
   const [readingProgress, setReadingProgress] = useState(0);
+  const { identity } = usePersona();
 
   const blog = getBlogBySlug(slug);
 
@@ -137,7 +140,7 @@ export default function BlogPostPage() {
         <header className="github-detail-header mb-6">
           <div className="github-file-bar">
             <BookOpen size={15} />
-            <span>cmosqueda / articles / {blog.slug}.md</span>
+            <span>{identity.filePath.split(" / ")[0]} / articles / {blog.slug}.md</span>
             <span className="github-badge">{blog.category}</span>
           </div>
           <h1 className="github-detail-title mt-5">
@@ -145,7 +148,7 @@ export default function BlogPostPage() {
           </h1>
           <div className="github-detail-meta mt-4 flex flex-wrap items-center gap-4 text-xs">
             <span className="flex items-center gap-1.5">
-              By Christine Mosqueda
+              By <IdentitySwitch showHint={false} />
             </span>
             <span className="flex items-center gap-1.5">
               <Calendar size={13} /> {blog.date}
