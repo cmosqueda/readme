@@ -578,8 +578,23 @@
   line-height: 1.06;
   font-weight: 700;
   letter-spacing: -0.035em;
+  color: #ffffff;
 }
-.github-readme-title span { color: var(--orb-ice); }
+.github-readme-title span {
+  color: #ffffff;
+  transition: color 180ms ease, text-shadow 180ms ease;
+}
+:root[data-theme="light"] .github-readme-title,
+:root[data-theme="light"] .github-readme-title span {
+  color: var(--orb-text);
+}
+.github-readme-title:hover span,
+.github-readme-title .identity-switch:hover,
+.github-readme-title .identity-switch:hover span,
+.github-readme-title .identity-switch:focus-visible span {
+  color: var(--orb-ice);
+  text-shadow: 0 0 18px var(--orb-glow);
+}
 
 .github-quote {
   display: flex;
