@@ -46,7 +46,7 @@ function BlogCard({ post, logNumber }: { post: BlogPost; logNumber: number }) {
           <h3>{post.title}</h3>
           <p>{post.summary}</p>
           <div className="mt-3 flex flex-wrap gap-1.5">
-            {post.tags.map((tag) => <span key={tag} className="github-topic">{tag}</span>)}
+            {(post.tags || []).map((tag) => <span key={tag} className="github-topic">{tag}</span>)}
           </div>
         </div>
         <ChevronRight size={18} className="github-muted self-center transition-transform group-hover:translate-x-1" />

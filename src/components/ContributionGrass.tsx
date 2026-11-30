@@ -834,7 +834,7 @@ function drawBranchingCoral(
   R(ctx, x0 + 1 + sway, y0 - tall - 1, 1, 1, highlight);
 }
 
-function drawTubeSponges(ctx: CanvasRenderingContext2D, x: number, baseY: number, _tick: number) {
+function drawTubeSponges(ctx: CanvasRenderingContext2D, x: number, baseY: number) {
   const x0 = Math.round(x);
   const y0 = Math.round(baseY);
   R(ctx, x0 - 3, y0 - 10, 3, 10, "#ca8a04");
@@ -869,7 +869,7 @@ function drawCoralShelves(
 
   drawBranchingCoral(ctx, 10, sandTop - 22, "#be185d", "#f472b6", 11, tick % 4 < 2 ? 1 : 0);
   drawBranchingCoral(ctx, 22, sandTop - 8, "#ea580c", "#fb923c", 9, tick % 4 < 2 ? 0 : 1);
-  drawTubeSponges(ctx, 4, sandTop - 22, tick);
+  drawTubeSponges(ctx, 4, sandTop - 22);
 
   const rightW = 32;
   const rightX = BW - rightW;
@@ -881,7 +881,7 @@ function drawCoralShelves(
 
   drawBranchingCoral(ctx, BW - 18, sandTop - 24, "#8b5cf6", "#c4b5fd", 10, tick % 4 < 2 ? -1 : 0);
   drawBranchingCoral(ctx, BW - 8, sandTop - 12, "#e11d48", "#fda4af", 8, tick % 4 < 2 ? 0 : -1);
-  drawTubeSponges(ctx, BW - 24, sandTop - 12, tick);
+  drawTubeSponges(ctx, BW - 24, sandTop - 12);
 }
 
 function drawStarfish(ctx: CanvasRenderingContext2D, x: number, y: number, color = "#ea580c") {

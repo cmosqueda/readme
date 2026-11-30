@@ -12,16 +12,35 @@ const list = (values) => (Array.isArray(values) ? values : []).map((value) => ` 
 const details = (values) => (Array.isArray(values) ? values : []).map((detail) => `  - label: ${quote(detail.label)}\n    value: ${quote(detail.value)}`).join("\n");
 
 function markdown(data, body) {
-  return `---\ntitle: ${quote(data.title)}\ncategory: ${quote(data.category)}\nrole: ${quote(data.role)}\nstatus: ${quote(data.status)}\ndescription: ${quote(data.description)}\ntools:\n${list(data.tools)}\nworkflow:\n${list(data.workflow)}\ndetails:\n${details(data.details)}\norder: ${Number(data.order)}\n${data.coverImage ? `coverImage: ${quote(data.coverImage)}\n` : ""}draft: ${data.draft === true}\n---\n\n${body.trim()}\n`;
+  const toolsList = list(data.tools);
+  const toolsYaml = toolsList ? `tools:\n${toolsList}\n` : "tools: []\n";
+  const workflowList = list(data.workflow);
+  const workflowYaml = workflowList ? `workflow:\n${workflowList}\n` : "workflow: []\n";
+  const detailsList = details(data.details);
+  const detailsYaml = detailsList ? `details:\n${detailsList}\n` : "details: []\n";
+
+  return `---\ntitle: ${quote(data.title)}\ncategory: ${quote(data.category)}\nrole: ${quote(data.role)}\nstatus: ${quote(data.status)}\ndescription: ${quote(data.description)}\n${toolsYaml}${workflowYaml}${detailsYaml}order: ${Number(data.order ?? 0)}\n${data.coverImage ? `coverImage: ${quote(data.coverImage)}\n` : ""}draft: ${data.draft === true}\n---\n\n${(body ?? "").trim()}\n`;
 }
 
 function decoded(item) {
   const raw = Buffer.from(item.content, "base64").toString("utf8");
   const parsed = matter(raw);
-  return { slug: item.name.replace(/\.md$/, ""), ...parsed.data, body: parsed.content.trim(), sha: item.sha };
+  return {
+    slug: item.name.replace(/\.md$/, ""),
+    ...parsed.data,
+    tools: Array.isArray(parsed.data.tools) ? parsed.data.tools : [],
+    workflow: Array.isArray(parsed.data.workflow) ? parsed.data.workflow : [],
+    details: Array.isArray(parsed.data.details) ? parsed.data.details.filter(Boolean) : [],
+    body: parsed.content.trim(),
+    sha: item.sha,
+  };
 }
 
 function validProject(slug, data, body) {
+  const isDraft = data?.draft === true;
+  if (isDraft) {
+    return slugPattern.test(slug ?? "") && Boolean(data?.title);
+  }
   return slugPattern.test(slug ?? "")
     && data?.title && data?.category && data?.role && data?.status && data?.description
     && Array.isArray(data.tools) && data.tools.length > 0

@@ -85,7 +85,7 @@ export default function ProjectPage() {
           <h1 className="github-detail-title mt-5">{project.title}</h1>
           <p className="github-detail-description">{project.description}</p>
           <p className="github-muted mt-3 font-mono text-xs">Case study by <IdentitySwitch showHint={false} /> · {project.role}</p>
-          <div className="mt-5 flex flex-wrap gap-2">{project.tools.map((tool) => <span className="github-topic" key={tool}>{tool}</span>)}</div>
+          <div className="mt-5 flex flex-wrap gap-2">{(project.tools || []).map((tool) => <span className="github-topic" key={tool}>{tool}</span>)}</div>
         </div>
         {project.coverImage && <img src={project.coverImage} alt="" className="mt-6 aspect-[2/1] w-full rounded-xl border border-[color:var(--gh-border)] object-cover" />}
         <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_270px]">
@@ -102,10 +102,10 @@ export default function ProjectPage() {
             <div className="github-detail-aside">
               <h2>Project details</h2>
               <dl className="mt-4 space-y-4">
-                {project.details.map((detail) => (
-                  <div key={detail.label}>
-                    <dt>{detail.label}</dt>
-                    <dd>{detail.value}</dd>
+                {(project.details || []).map((detail) => (
+                  <div key={detail?.label || Math.random()}>
+                    <dt>{detail?.label}</dt>
+                    <dd>{detail?.value}</dd>
                   </div>
                 ))}
               </dl>

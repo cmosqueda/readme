@@ -157,7 +157,7 @@ export default function BlogPostPage() {
               <Clock size={13} /> {blog.readTime}
             </span>
           </div>
-          {blog.tags.length > 0 && (
+          {Array.isArray(blog.tags) && blog.tags.length > 0 && (
             <div className="mt-5 flex flex-wrap gap-2">
               {blog.tags.map((tag) => (
                 <span key={tag} className="github-topic">

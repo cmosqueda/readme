@@ -83,9 +83,13 @@ const projects: ProjectData[] = Object.entries(projectFiles)
       role: data.role ?? "",
       status: data.status ?? "",
       description: data.description ?? "",
-      tools: data.tools ?? [],
-      workflow: data.workflow ?? [],
-      details: data.details ?? [],
+      tools: Array.isArray(data.tools) ? data.tools : [],
+      workflow: Array.isArray(data.workflow) ? data.workflow : [],
+      details: Array.isArray(data.details)
+        ? data.details
+            .filter(Boolean)
+            .map((d: Record<string, unknown>) => ({ label: String(d?.label ?? ""), value: String(d?.value ?? "") }))
+        : [],
       order: data.order ?? 0,
       coverImage: data.coverImage,
       draft: data.draft === true,
@@ -107,7 +111,7 @@ const blogPosts: BlogPost[] = Object.entries(blogFiles)
       updatedAt: data.updatedAt,
       readTime: data.readTime ?? "",
       summary: data.summary ?? "",
-      tags: data.tags ?? [],
+      tags: Array.isArray(data.tags) ? data.tags : [],
       order: typeof data.order === "number" && Number.isFinite(data.order) ? data.order : undefined,
       coverImage: data.coverImage,
       draft: data.draft === true,

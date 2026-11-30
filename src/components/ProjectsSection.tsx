@@ -50,14 +50,14 @@ function ProjectCard({ project }: { project: ProjectData }) {
             </div>
             <p className="text-sm leading-relaxed github-muted">{project.description}</p>
             <div className="flex flex-wrap gap-2">
-              {project.workflow.slice(0, 3).map((step) => <span key={step} className="github-topic">{step}</span>)}
+              {(project.workflow || []).slice(0, 3).map((step) => <span key={step} className="github-topic">{step}</span>)}
             </div>
-            {project.details.length > 0 && (
+            {Array.isArray(project.details) && project.details.length > 0 && (
               <div className="orbital-metric-grid">
                 {project.details.slice(0, 2).map((detail) => (
-                  <div key={detail.label} className="orbital-metric-cell">
-                    <span className="orbital-metric-label">{detail.label}</span>
-                    <span className="orbital-metric-value">{detail.value}</span>
+                  <div key={detail?.label || Math.random()} className="orbital-metric-cell">
+                    <span className="orbital-metric-label">{detail?.label}</span>
+                    <span className="orbital-metric-value">{detail?.value}</span>
                   </div>
                 ))}
               </div>

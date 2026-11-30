@@ -76,18 +76,18 @@ function PanelBody({ stationId }: { stationId: StationId }) {
             <h4>{project.title}</h4>
             <p className="rp-subtitle">{project.role}</p>
             <p className="rp-copy">{project.description}</p>
-            {project.details.length > 0 && (
+            {Array.isArray(project.details) && project.details.length > 0 && (
               <div className="rp-kv">
                 {project.details.map((detail) => (
-                  <div key={detail.label}>
-                    <span>{detail.label}</span>
-                    <strong>{detail.value}</strong>
+                  <div key={detail?.label || Math.random()}>
+                    <span>{detail?.label}</span>
+                    <strong>{detail?.value}</strong>
                   </div>
                 ))}
               </div>
             )}
             <div className="rp-chips">
-              {project.tools.map((tool) => <span key={tool} className="rp-chip">{tool}</span>)}
+              {(project.tools || []).map((tool) => <span key={tool} className="rp-chip">{tool}</span>)}
             </div>
             <Link className="rp-link" to={`/projects/${project.slug}`}>OPEN MISSION FILE →</Link>
           </article>
@@ -109,7 +109,7 @@ function PanelBody({ stationId }: { stationId: StationId }) {
             <h4>{experience.role}</h4>
             <p className="rp-subtitle">{experience.company}</p>
             <div className="rp-chips">
-              {experience.highlights.map((highlight) => (
+              {(experience.highlights || []).map((highlight) => (
                 <span key={highlight} className="rp-chip">{highlight}</span>
               ))}
             </div>
@@ -160,7 +160,7 @@ function PanelBody({ stationId }: { stationId: StationId }) {
           <h4>{post.title}</h4>
           <p className="rp-copy">{post.summary}</p>
           <div className="rp-chips">
-            {post.tags.map((tag) => <span key={tag} className="rp-chip">{tag}</span>)}
+            {(post.tags || []).map((tag) => <span key={tag} className="rp-chip">{tag}</span>)}
           </div>
           <Link className="rp-link" to={`/blogs/${post.slug}`}>READ LOG ENTRY →</Link>
         </article>

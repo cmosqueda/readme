@@ -11,7 +11,9 @@ const quote = (value) => JSON.stringify(String(value ?? ""));
 const list = (values) => (Array.isArray(values) ? values : []).map((value) => `  - ${quote(value)}`).join("\n");
 
 function markdown(data, body) {
-  return `---\ncompany: ${quote(data.company)}\nrole: ${quote(data.role)}\nperiod: ${quote(data.period)}\nlocation: ${quote(data.location)}\norder: ${Number(data.order)}\nhighlights:\n${list(data.highlights)}\ndraft: ${data.draft === true}\n---\n\n${body.trim()}\n`;
+  const highlightsList = list(data.highlights);
+  const highlightsYaml = highlightsList ? `highlights:\n${highlightsList}\n` : "highlights: []\n";
+  return `---\ncompany: ${quote(data.company)}\nrole: ${quote(data.role)}\nperiod: ${quote(data.period)}\nlocation: ${quote(data.location)}\norder: ${Number(data.order ?? 0)}\n${highlightsYaml}draft: ${data.draft === true}\n---\n\n${(body ?? "").trim()}\n`;
 }
 
 function decoded(item) {
@@ -20,12 +22,16 @@ function decoded(item) {
   return {
     slug: item.name.replace(/\.md$/, ""),
     ...parsed.data,
+    highlights: Array.isArray(parsed.data.highlights) ? parsed.data.highlights : [],
     body: parsed.content.trim(),
     sha: item.sha,
   };
 }
 
 function validExperience(slug, data, body) {
+  if (data?.draft === true) {
+    return slugPattern.test(slug ?? "") && Boolean(data?.company || data?.role);
+  }
   return (
     slugPattern.test(slug ?? "") &&
     data?.company &&

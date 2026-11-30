@@ -38,6 +38,7 @@ import remarkGfm from "remark-gfm";
 import BrandMark from "../components/BrandMark";
 import { MarkdownPre } from "../components/MermaidDiagram";
 import ThemeToggle from "../components/ThemeToggle";
+import RichMarkdownEditor from "../components/RichMarkdownEditor";
 
 const studioMarkdownComponents = {
   pre: MarkdownPre,
@@ -162,6 +163,54 @@ const blankExperience = (): Experience => ({
   body: "",
 });
 
+const normalizePost = (p: Partial<Post>): Post => ({
+  slug: p.slug ?? "",
+  sha: p.sha,
+  title: p.title ?? "",
+  date: p.date ?? new Date().toISOString().slice(0, 10),
+  category: p.category ?? "",
+  readTime: p.readTime ?? "",
+  summary: p.summary ?? "",
+  tags: Array.isArray(p.tags) ? p.tags : [],
+  order: typeof p.order === "number" ? p.order : undefined,
+  body: p.body ?? "",
+  draft: p.draft === true,
+  coverImage: p.coverImage ?? "",
+  updatedAt: p.updatedAt,
+});
+
+const normalizeProject = (p: Partial<Project>): Project => ({
+  slug: p.slug ?? "",
+  sha: p.sha,
+  title: p.title ?? "",
+  category: p.category ?? "",
+  role: p.role ?? "",
+  status: p.status ?? "In Progress",
+  description: p.description ?? "",
+  tools: Array.isArray(p.tools) ? p.tools : [],
+  workflow: Array.isArray(p.workflow) ? p.workflow : [],
+  details: Array.isArray(p.details) && p.details.length > 0
+    ? p.details.filter(Boolean).map((d) => ({ label: String(d?.label ?? ""), value: String(d?.value ?? "") }))
+    : [{ label: "", value: "" }],
+  order: typeof p.order === "number" ? p.order : 0,
+  body: p.body ?? "",
+  draft: p.draft === true,
+  coverImage: p.coverImage ?? "",
+});
+
+const normalizeExperience = (e: Partial<Experience>): Experience => ({
+  slug: e.slug ?? "",
+  sha: e.sha,
+  company: e.company ?? "",
+  role: e.role ?? "",
+  period: e.period ?? `${new Date().toLocaleDateString("en-US", { month: "short" })} ${new Date().getFullYear()} — Present`,
+  location: e.location ?? "Cagayan de Oro, PH",
+  order: typeof e.order === "number" ? e.order : 0,
+  highlights: Array.isArray(e.highlights) ? e.highlights : [],
+  draft: e.draft === true,
+  body: e.body ?? "",
+});
+
 const request = async (url: string, init?: RequestInit) => {
   const response = await fetch(url, {
     ...init,
@@ -236,19 +285,22 @@ export default function Studio() {
     try {
       const user = await request("/api/studio/session");
       setLogin(user.login);
-      const [nextPosts, nextProjects, nextExperiences, statusData] = await Promise.all([
+      const [rawPosts, rawProjects, rawExperiences, statusData] = await Promise.all([
         request("/api/studio/blogs"),
         request("/api/studio/projects"),
         request("/api/studio/experiences").catch(() => []),
         request("/api/studio/profile-status").catch(() => null),
       ]);
+      const nextPosts = (Array.isArray(rawPosts) ? rawPosts : []).map(normalizePost);
+      const nextProjects = (Array.isArray(rawProjects) ? rawProjects : []).map(normalizeProject);
+      const nextExperiences = (Array.isArray(rawExperiences) ? rawExperiences : []).map(normalizeExperience);
       setPosts(nextPosts);
       setProjects(nextProjects);
-      setExperiences(nextExperiences || []);
+      setExperiences(nextExperiences);
       orderSnapshotRef.current = {
         blogs: nextPosts,
         projects: nextProjects,
-        experiences: nextExperiences || [],
+        experiences: nextExperiences,
       };
       setOrderDirty({ blogs: false, projects: false, experiences: false });
       if (statusData && (typeof statusData.emoji === "string" || typeof statusData.message === "string")) {
@@ -586,14 +638,14 @@ export default function Studio() {
   const saveDraftAndContinue = async () => {
     if (busy) return;
     const flaggedPost =
-      editingPost !== null ? { ...editingPost, draft: true } : null;
+      editingPost !== null ? normalizePost({ ...editingPost, draft: true }) : null;
     const flaggedProject =
       editingPost === null && editingProject !== null
-        ? { ...editingProject, draft: true }
+        ? normalizeProject({ ...editingProject, draft: true })
         : null;
     const flaggedExperience =
       editingPost === null && editingProject === null && editingExperience !== null
-        ? { ...editingExperience, draft: true }
+        ? normalizeExperience({ ...editingExperience, draft: true })
         : null;
     if (!flaggedPost && !flaggedProject && !flaggedExperience) {
       cancelUnsaved();
@@ -639,25 +691,28 @@ export default function Studio() {
   };
 
   const openPost = (post: Post) => {
-    setEditingPost(post);
-    baselineRef.current = JSON.stringify(post);
-    baselineItemRef.current = post;
+    const normalized = normalizePost(post);
+    setEditingPost(normalized);
+    baselineRef.current = JSON.stringify(normalized);
+    baselineItemRef.current = normalized;
     setPreview(false);
     setError("");
   };
 
   const openProject = (project: Project) => {
-    setEditingProject(project);
-    baselineRef.current = JSON.stringify(project);
-    baselineItemRef.current = project;
+    const normalized = normalizeProject(project);
+    setEditingProject(normalized);
+    baselineRef.current = JSON.stringify(normalized);
+    baselineItemRef.current = normalized;
     setPreview(false);
     setError("");
   };
 
   const openExperience = (exp: Experience) => {
-    setEditingExperience(exp);
-    baselineRef.current = JSON.stringify(exp);
-    baselineItemRef.current = exp;
+    const normalized = normalizeExperience(exp);
+    setEditingExperience(normalized);
+    baselineRef.current = JSON.stringify(normalized);
+    baselineItemRef.current = normalized;
     setPreview(false);
     setError("");
   };
@@ -693,14 +748,14 @@ export default function Studio() {
       ? (JSON.parse(JSON.stringify(snapshot)) as Post & Project & Experience)
       : null;
     if (workspace === "blogs") {
-      setEditingPost(restored && restored.sha ? (restored as Post) : null);
+      setEditingPost(restored && restored.sha ? normalizePost(restored as Post) : null);
     } else if (workspace === "projects") {
       setEditingProject(
-        restored && restored.sha ? (restored as Project) : null,
+        restored && restored.sha ? normalizeProject(restored as Project) : null,
       );
     } else {
       setEditingExperience(
-        restored && restored.sha ? (restored as Experience) : null,
+        restored && restored.sha ? normalizeExperience(restored as Experience) : null,
       );
     }
   };
@@ -1609,8 +1664,8 @@ function StatusModal({
       setTimeout(() => {
         onClose();
       }, 500);
-    } catch (err: any) {
-      setError(err?.message || "Could not save status.");
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Could not save status.");
     } finally {
       setSaving(false);
     }
@@ -2203,7 +2258,6 @@ function Field({
 
 const inputCls = "studio-input";
 const areaCls = "studio-input studio-area";
-const monoCls = "studio-input studio-area studio-mono";
 
 /* Chip input for comma-separated values. Typing never reformats the text,
    so commas and spaces behave normally; tokens commit on Enter, comma,
@@ -2214,16 +2268,17 @@ function TokenInput({
   placeholder,
   ariaLabel,
 }: {
-  values: string[];
+  values?: string[];
   onChange: (values: string[]) => void;
   placeholder?: string;
   ariaLabel: string;
 }) {
+  const safeValues = Array.isArray(values) ? values : [];
   const [text, setText] = useState("");
 
   const commit = (raw: string) => {
-    const parts = csv(raw).filter((part) => !values.some((v) => v.toLowerCase() === part.toLowerCase()));
-    if (parts.length) onChange([...values, ...parts]);
+    const parts = csv(raw).filter((part) => !safeValues.some((v) => v.toLowerCase() === part.toLowerCase()));
+    if (parts.length) onChange([...safeValues, ...parts]);
     setText("");
   };
 
@@ -2235,7 +2290,7 @@ function TokenInput({
         input?.focus();
       }}
     >
-      {values.map((token) => (
+      {safeValues.map((token) => (
         <span key={token} className="github-topic studio-token">
           {token}
           <button
@@ -2243,7 +2298,7 @@ function TokenInput({
             aria-label={`Remove ${token}`}
             onClick={(e) => {
               e.stopPropagation();
-              onChange(values.filter((v) => v !== token));
+              onChange(safeValues.filter((v) => v !== token));
             }}
           >
             <X size={12} />
@@ -2253,7 +2308,7 @@ function TokenInput({
       <input
         value={text}
         aria-label={ariaLabel}
-        placeholder={values.length ? "Add another…" : placeholder}
+        placeholder={safeValues.length ? "Add another…" : placeholder}
         onChange={(e) => {
           const next = e.target.value;
           if (next.includes(",")) commit(next);
@@ -2263,8 +2318,8 @@ function TokenInput({
           if (e.key === "Enter") {
             e.preventDefault();
             commit(text);
-          } else if (e.key === "Backspace" && !text && values.length) {
-            onChange(values.slice(0, -1));
+          } else if (e.key === "Backspace" && !text && safeValues.length) {
+            onChange(safeValues.slice(0, -1));
           }
         }}
         onBlur={() => {
@@ -2460,17 +2515,12 @@ function BlogEditor({
           <VisibilityControl draft={post.draft} onChange={(draft) => update("draft", draft)} />
 
           <div className="studio-section">
-            <h3>
-              <FileCode2 size={14} /> Article body
-              <span className="github-muted">{post.body.length} chars</span>
-            </h3>
-            <textarea
-              className={monoCls}
-              rows={18}
-              value={post.body}
-              onChange={(e) => update("body", e.target.value)}
-              placeholder={"# Start writing in Markdown…"}
-              spellCheck={false}
+            <RichMarkdownEditor
+              value={post.body || ""}
+              onChange={(body) => update("body", body)}
+              label="Article Body"
+              placeholder="# Start writing your article in Markdown…"
+              minRows={18}
             />
           </div>
         </>
@@ -2511,7 +2561,7 @@ function ProjectEditor({
   const updateDetail = (index: number, key: "label" | "value", value: string) =>
     update(
       "details",
-      project.details.map((detail, i) => (i === index ? { ...detail, [key]: value } : detail)),
+      (project.details || []).map((detail, i) => (i === index ? { ...detail, [key]: value } : detail)),
     );
 
   return (
@@ -2535,7 +2585,7 @@ function ProjectEditor({
             <span className="github-badge">{project.status}</span>
             <p className="github-muted">{project.description || "No summary yet."}</p>
             <div className="studio-preview-tags">
-              {project.tools.slice(0, 6).map((t) => (
+              {(project.tools || []).slice(0, 6).map((t) => (
                 <span key={t} className="github-topic">
                   {t}
                 </span>
@@ -2646,7 +2696,7 @@ function ProjectEditor({
             <h3>
               <BookMarked size={14} /> Details
               <button
-                onClick={() => update("details", [...project.details, { label: "", value: "" }])}
+                onClick={() => update("details", [...(project.details || []), { label: "", value: "" }])}
                 className="github-button studio-mini-btn"
                 type="button"
               >
@@ -2654,7 +2704,7 @@ function ProjectEditor({
               </button>
             </h3>
             <div className="studio-details-edit">
-              {project.details.map((detail, index) => (
+              {(project.details || []).map((detail, index) => (
                 <div key={index} className="studio-detail-row">
                   <input
                     className={inputCls}
@@ -2672,10 +2722,10 @@ function ProjectEditor({
                     onClick={() =>
                       update(
                         "details",
-                        project.details.filter((_, i) => i !== index),
+                        (project.details || []).filter((_, i) => i !== index),
                       )
                     }
-                    disabled={project.details.length === 1}
+                    disabled={(project.details || []).length === 1}
                     className="github-icon-button"
                     aria-label="Remove detail"
                     type="button"
@@ -2688,17 +2738,12 @@ function ProjectEditor({
           </div>
 
           <div className="studio-section">
-            <h3>
-              <FileCode2 size={14} /> Case study body
-              <span className="github-muted">{project.body.length} chars</span>
-            </h3>
-            <textarea
-              className={monoCls}
-              rows={18}
-              value={project.body}
-              onChange={(e) => update("body", e.target.value)}
-              placeholder={"# Case study in Markdown…"}
-              spellCheck={false}
+            <RichMarkdownEditor
+              value={project.body || ""}
+              onChange={(body) => update("body", body)}
+              label="Case Study Body"
+              placeholder="# Case study in Markdown…"
+              minRows={18}
             />
           </div>
         </>
@@ -2859,17 +2904,12 @@ function ExperienceEditor({
           <VisibilityControl draft={experience.draft} onChange={(draft) => update("draft", draft)} />
 
           <div className="studio-section">
-            <h3>
-              <FileCode2 size={14} /> Role description
-              <span className="github-muted">{experience.body.length} chars</span>
-            </h3>
-            <textarea
-              className={monoCls}
-              rows={12}
-              value={experience.body}
-              onChange={(e) => update("body", e.target.value)}
-              placeholder={"Describe your core contributions, systems designed, and outcomes achieved…"}
-              spellCheck={false}
+            <RichMarkdownEditor
+              value={experience.body || ""}
+              onChange={(body) => update("body", body)}
+              label="Role Description"
+              placeholder="Describe your core contributions, systems designed, and outcomes achieved…"
+              minRows={12}
             />
           </div>
         </>

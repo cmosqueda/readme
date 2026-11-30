@@ -13,13 +13,21 @@ const hasOrder = (value) =>
   value !== undefined && value !== null && value !== "" && Number.isInteger(Number(value)) && Number(value) >= 0;
 
 function markdown(data, body) {
-  return `---\ntitle: ${quote(data.title)}\ndate: ${quote(data.date)}\ncategory: ${quote(data.category)}\nreadTime: ${quote(data.readTime)}\nsummary: ${quote(data.summary)}\ntags:\n${list(data.tags)}\n${hasOrder(data.order) ? `order: ${Number(data.order)}\n` : ""}${data.coverImage ? `coverImage: ${quote(data.coverImage)}\n` : ""}${data.updatedAt ? `updatedAt: ${quote(data.updatedAt)}\n` : ""}draft: ${data.draft === true}\n---\n\n${body.trim()}\n`;
+  const tagsList = list(data.tags);
+  const tagsYaml = tagsList ? `tags:\n${tagsList}\n` : "tags: []\n";
+  return `---\ntitle: ${quote(data.title)}\ndate: ${quote(data.date)}\ncategory: ${quote(data.category)}\nreadTime: ${quote(data.readTime)}\nsummary: ${quote(data.summary)}\n${tagsYaml}${hasOrder(data.order) ? `order: ${Number(data.order)}\n` : ""}${data.coverImage ? `coverImage: ${quote(data.coverImage)}\n` : ""}${data.updatedAt ? `updatedAt: ${quote(data.updatedAt)}\n` : ""}draft: ${data.draft === true}\n---\n\n${body.trim()}\n`;
 }
 
 function decoded(item) {
   const raw = Buffer.from(item.content, "base64").toString("utf8");
   const parsed = matter(raw);
-  return { slug: item.name.replace(/\.md$/, ""), ...parsed.data, body: parsed.content.trim(), sha: item.sha };
+  return {
+    slug: item.name.replace(/\.md$/, ""),
+    ...parsed.data,
+    tags: Array.isArray(parsed.data.tags) ? parsed.data.tags : [],
+    body: parsed.content.trim(),
+    sha: item.sha,
+  };
 }
 
 function sortBlogs(a, b) {
@@ -58,7 +66,13 @@ export default async function handler(request, response) {
       await github(`/repos/${owner}/${repo}/contents/${directory}/${slug}.md`, current.token, { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: `studio: delete ${slug}`, sha, branch: "main" }) });
       return response.status(204).end();
     }
-    if (!slugPattern.test(slug ?? "") || (originalSlug !== undefined && !slugPattern.test(originalSlug ?? "")) || !data?.title || !data?.date || !data?.category || !data?.readTime || !data?.summary || !Array.isArray(data.tags) || !body?.trim()) return response.status(400).json({ error: "Complete all required fields and use a lowercase kebab-case slug." });
+    const isDraft = data?.draft === true;
+    const basicValid = slugPattern.test(slug ?? "") && (originalSlug === undefined || slugPattern.test(originalSlug ?? "")) && Boolean(data?.title);
+    if (isDraft) {
+      if (!basicValid) return response.status(400).json({ error: "Title and a lowercase kebab-case slug are required to save a draft." });
+    } else {
+      if (!basicValid || !data?.date || !data?.category || !data?.readTime || !data?.summary || !Array.isArray(data.tags) || !body?.trim()) return response.status(400).json({ error: "Complete all required fields and use a lowercase kebab-case slug." });
+    }
     if (request.method === "PUT") {
       // A changed slug on an existing file is a rename: write the new path
       // (without the old blob sha, which belongs to the old path), then
