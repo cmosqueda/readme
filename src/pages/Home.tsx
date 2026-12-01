@@ -9,6 +9,7 @@ import ProjectsSection from "../components/ProjectsSection";
 import ExperienceSection from "../components/ExperienceSection";
 import ContactSection from "../components/ContactSection";
 import BlogSection from "../components/BlogSection";
+import ArtGallerySection from "../components/ArtGallerySection";
 import { sections } from "../data/navigation";
 import { usePersona } from "../context/persona";
 import RocketGame from "../components/RocketGame";
@@ -19,6 +20,7 @@ const sectionComponents: Record<string, React.ReactNode> = {
   projects: <ProjectsSection />,
   experience: <ExperienceSection />,
   blogs: <BlogSection />,
+  gallery: <ArtGallerySection />,
   contact: <ContactSection />,
 };
 

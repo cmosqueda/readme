@@ -2,7 +2,7 @@ import { PALETTE } from "./palette";
 
 export const TILE = 16;
 export const GRID_W = 60;
-export const GRID_H = 32;
+export const GRID_H = 38;
 export const WORLD_W = GRID_W * TILE;
 export const WORLD_H = GRID_H * TILE;
 
@@ -16,7 +16,10 @@ export const TILE_DOOR = 5;
 export const PLAYER_HALF_W = 5;
 export const PLAYER_H = 20;
 
-export const DECK_FLOORS = [11 * TILE, 19 * TILE, 27 * TILE] as const;
+// Deck 0 is the art gallery basement; decks 1-3 are the original three levels.
+export type DeckId = 0 | 1 | 2 | 3;
+
+export const DECK_FLOORS = [11 * TILE, 19 * TILE, 27 * TILE, 35 * TILE] as const;
 
 export const ELEVATOR_X = 30 * TILE;
 export const ELEVATOR_HALF_W = 20;
@@ -25,8 +28,8 @@ export type ElevatorPhase = "idle" | "closing" | "moving" | "opening";
 
 export type ElevatorState = {
   cabY: number;
-  deck: 1 | 2 | 3;
-  targetDeck: 1 | 2 | 3;
+  deck: DeckId;
+  targetDeck: DeckId;
   phase: ElevatorPhase;
   phaseTimer: number;
   riding: boolean;
@@ -38,13 +41,14 @@ export type StationId =
   | "projects"
   | "experience"
   | "writing"
-  | "contact";
+  | "contact"
+  | "gallery";
 
 export type Station = {
   id: StationId;
   tx: number;
   floorTy: number;
-  deck: 1 | 2 | 3;
+  deck: DeckId;
   roomId: string;
   label: string;
   shortLabel: string;
@@ -52,12 +56,12 @@ export type Station = {
   color: string;
 };
 
-export type FloorStyle = "grate" | "bridge" | "airlock" | "lounge" | "bio" | "copper";
+export type FloorStyle = "grate" | "bridge" | "airlock" | "lounge" | "bio" | "copper" | "gallery";
 
 export type Room = {
   id: string;
   name: string;
-  deck: 1 | 2 | 3;
+  deck: DeckId;
   x: number;
   y: number;
   w: number;
@@ -73,7 +77,7 @@ export type AirlockDoor = {
   tx: number;
   topTy: number;
   floorTy: number;
-  deck: 1 | 2 | 3;
+  deck: DeckId;
 };
 
 export type LadderShaft = {
@@ -119,7 +123,11 @@ export type DecorKind =
   | "plasma-core"
   | "crate-stack"
   | "fire-ext"
-  | "comms-rig";
+  | "comms-rig"
+  | "art-frame"
+  | "art-screen"
+  | "gallery-bench"
+  | "sculpture";
 
 export type DecorItem = {
   kind: DecorKind;
@@ -127,6 +135,9 @@ export type DecorItem = {
   floorY: number;
   roomId: string;
   variant?: number;
+  /** Art frames/screens: left edge `x`, size in world px. */
+  w?: number;
+  h?: number;
 };
 
 export type PlayerState = {
@@ -262,6 +273,32 @@ export const rooms: Room[] = [
     accent: PALETTE.accent.orangeLight,
     stationId: "contact",
   },
+  {
+    id: "gallery-west",
+    name: "ART GALLERY",
+    deck: 0,
+    x: 6,
+    y: 29,
+    w: 23,
+    h: 6,
+    wallTint: "#1f1730",
+    floorStyle: "gallery",
+    accent: PALETTE.accent.violet,
+    stationId: "gallery",
+  },
+  {
+    id: "gallery-east",
+    name: "EXHIBITION HALL",
+    deck: 0,
+    x: 31,
+    y: 29,
+    w: 23,
+    h: 6,
+    wallTint: "#181a31",
+    floorStyle: "gallery",
+    accent: PALETTE.accent.violet,
+    stationId: "gallery",
+  },
 ];
 
 export const stations: Station[] = [
@@ -331,17 +368,29 @@ export const stations: Station[] = [
     hint: "Direct transmissions and links",
     color: PALETTE.accent.orangeLight,
   },
+  {
+    id: "gallery",
+    tx: 15.5,
+    floorTy: 35,
+    deck: 0,
+    roomId: "gallery-west",
+    label: "GALLERY KIOSK",
+    shortLabel: "GALLERY",
+    hint: "Art gallery and creative works",
+    color: PALETTE.accent.violet,
+  },
 ];
 
 const doors: AirlockDoor[] = [
   { id: "door-deck-3", tx: 29, topTy: 8, floorTy: 11, deck: 3 },
   { id: "door-deck-2", tx: 29, topTy: 16, floorTy: 19, deck: 2 },
   { id: "door-deck-1", tx: 29, topTy: 24, floorTy: 27, deck: 1 },
+  { id: "door-deck-0", tx: 29, topTy: 32, floorTy: 35, deck: 0 },
 ];
 
 const shafts: LadderShaft[] = [
-  { id: "port-shaft", tx: 26, widthTiles: 2, topFloorTy: 11, bottomFloorTy: 27 },
-  { id: "starboard-shaft", tx: 34, widthTiles: 2, topFloorTy: 11, bottomFloorTy: 27 },
+  { id: "port-shaft", tx: 26, widthTiles: 2, topFloorTy: 11, bottomFloorTy: 35 },
+  { id: "starboard-shaft", tx: 34, widthTiles: 2, topFloorTy: 11, bottomFloorTy: 35 },
 ];
 
 const windows: WindowDef[] = [
@@ -410,6 +459,24 @@ const decor: DecorItem[] = [
   { kind: "comms-rig", x: 738, floorY: 432, roomId: "engine-bay" },
   { kind: "plasma-core", x: 794, floorY: 432, roomId: "engine-bay", variant: 1 },
   { kind: "pipe-elbow", x: 842, floorY: 432, roomId: "engine-bay", variant: 1 },
+
+  // Art Gallery (Deck 0, floorY = 560). `variant` on frames/screens = slot ordinal
+  // within its kind; keep counts in sync with GALLERY_FRAME_COUNT / GALLERY_SCREEN_COUNT.
+  { kind: "art-frame", x: 108, floorY: 560, roomId: "gallery-west", variant: 0, w: 40, h: 30 },
+  { kind: "art-frame", x: 160, floorY: 560, roomId: "gallery-west", variant: 1, w: 26, h: 38 },
+  { kind: "gallery-bench", x: 196, floorY: 560, roomId: "gallery-west" },
+  { kind: "sculpture", x: 300, floorY: 560, roomId: "gallery-west" },
+  { kind: "art-frame", x: 336, floorY: 560, roomId: "gallery-west", variant: 2, w: 44, h: 32 },
+  { kind: "art-frame", x: 386, floorY: 560, roomId: "gallery-west", variant: 3, w: 24, h: 38 },
+  { kind: "potted-plant", x: 100, floorY: 560, roomId: "gallery-west" },
+
+  { kind: "potted-plant", x: 508, floorY: 560, roomId: "gallery-east" },
+  { kind: "art-screen", x: 592, floorY: 560, roomId: "gallery-east", variant: 0, w: 56, h: 40 },
+  { kind: "art-screen", x: 662, floorY: 560, roomId: "gallery-east", variant: 1, w: 56, h: 40 },
+  { kind: "gallery-bench", x: 624, floorY: 560, roomId: "gallery-east" },
+  { kind: "art-screen", x: 732, floorY: 560, roomId: "gallery-east", variant: 2, w: 56, h: 40 },
+  { kind: "sculpture", x: 800, floorY: 560, roomId: "gallery-east", variant: 1 },
+  { kind: "art-frame", x: 828, floorY: 560, roomId: "gallery-east", variant: 4, w: 24, h: 38 },
 ];
 
 export function buildWorld(): World {
@@ -426,13 +493,14 @@ export function buildWorld(): World {
     }
   };
 
-  // Solid outer hull bounding box (tx 4..55, ty 3..28)
-  fill(4, 3, 52, 26, TILE_SOLID);
+  // Solid outer hull bounding box (tx 4..55, ty 3..36)
+  fill(4, 3, 52, 34, TILE_SOLID);
 
   // Carve three deck interiors
   fill(6, 5, 48, 6, TILE_AIR);
   fill(6, 13, 48, 6, TILE_AIR);
   fill(6, 21, 48, 6, TILE_AIR);
+  fill(6, 29, 48, 6, TILE_AIR);
 
   // Center room bulkhead walls + 3-tile high sliding airlock doorways
   fill(29, 5, 2, 3, TILE_SOLID);
@@ -444,12 +512,17 @@ export function buildWorld(): World {
   fill(29, 21, 2, 3, TILE_SOLID);
   fill(29, 24, 2, 3, TILE_DOOR);
 
+  fill(29, 29, 2, 3, TILE_SOLID);
+  fill(29, 32, 2, 3, TILE_DOOR);
+
   // Carve Port and Starboard vertical ladder shafts
   for (const shaft of shafts) {
     fill(shaft.tx, 11, shaft.widthTiles, 1, TILE_LADDER_HATCH);
     fill(shaft.tx, 12, shaft.widthTiles, 7, TILE_LADDER);
     fill(shaft.tx, 19, shaft.widthTiles, 1, TILE_LADDER_HATCH);
     fill(shaft.tx, 20, shaft.widthTiles, 7, TILE_LADDER);
+    fill(shaft.tx, 27, shaft.widthTiles, 1, TILE_LADDER_HATCH);
+    fill(shaft.tx, 28, shaft.widthTiles, 7, TILE_LADDER);
   }
 
   return {
@@ -819,16 +892,18 @@ function stepParticles(particles: Particle[], dt: number): void {
   }
 }
 
-export function deckFloorY(deck: 1 | 2 | 3): number {
+export function deckFloorY(deck: DeckId): number {
   if (deck === 3) return 11 * TILE;
   if (deck === 2) return 19 * TILE;
-  return 27 * TILE;
+  if (deck === 1) return 27 * TILE;
+  return 35 * TILE;
 }
 
-export function deckAtY(py: number): 1 | 2 | 3 {
+export function deckAtY(py: number): DeckId {
   if (py < 15 * TILE) return 3;
   if (py < 23 * TILE) return 2;
-  return 1;
+  if (py < 31 * TILE) return 1;
+  return 0;
 }
 
 export function createElevator(): ElevatorState {
@@ -850,7 +925,7 @@ export function isAtElevator(px: number, py: number): boolean {
 export function commandElevator(
   elevator: ElevatorState,
   player: PlayerState,
-  targetDeck: 1 | 2 | 3,
+  targetDeck: DeckId,
 ): boolean {
   const currentDeck = deckAtY(player.y);
   if (elevator.riding || targetDeck === currentDeck) return false;
@@ -957,7 +1032,7 @@ export function roomAt(px: number, py: number): Room {
   if (exact) return exact;
 
   // When passing through a bulkhead doorway or ladder shaft, pick closest room on the same deck
-  const deck: 1 | 2 | 3 = ty < 12 ? 3 : ty < 20 ? 2 : 1;
+  const deck: DeckId = ty < 12 ? 3 : ty < 20 ? 2 : ty < 28 ? 1 : 0;
   const sideRooms = rooms.filter((r) => r.deck === deck);
   if (sideRooms.length > 0) {
     return tx < 30 ? sideRooms[0] : sideRooms[sideRooms.length - 1];
@@ -985,7 +1060,10 @@ export function nearestStation(px: number, py: number): Station | null {
 }
 
 export function stationForRoom(roomId: string): Station {
-  return stations.find((s) => s.roomId === roomId) ?? stations[0];
+  const direct = stations.find((s) => s.roomId === roomId);
+  if (direct) return direct;
+  const deck = rooms.find((r) => r.id === roomId)?.deck;
+  return stations.find((s) => s.deck === deck) ?? stations[0];
 }
 
 export function computeViewSize(containerW: number, containerH: number): { w: number; h: number } {

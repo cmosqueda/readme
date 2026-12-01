@@ -134,9 +134,18 @@ for (const project of projects) {
   }));
 }
 
+await writePage("art-gallery", pageHtml(template, {
+  title: "Art Gallery | Christine Mosqueda",
+  description: "Art gallery by Christine Mosqueda (Rocket Puncher): branding, layout edits, illustrations, and animations.",
+  pathname: "/art-gallery",
+  body: `<main><h1>Art gallery by Christine Mosqueda</h1><p>Branding, layout edits, illustrations, and animations by <a href="/">Christine Mosqueda</a> (Rocket Puncher).</p></main>`,
+  schema: { "@context": "https://schema.org", "@type": "CollectionPage", name: "Art Gallery", description: "Creative works by Christine Mosqueda.", url: `${siteUrl}/art-gallery`, author: person },
+}));
+
 const today = new Date().toISOString().slice(0, 10);
 const sitemapEntries = [
   { pathname: "/", lastmod: today },
+  { pathname: "/art-gallery", lastmod: today },
   ...blogs.map((blog) => ({ pathname: `/blogs/${blog.slug}`, lastmod: blog.date })),
   ...projects.map((project) => ({ pathname: `/projects/${project.slug}`, lastmod: today })),
 ];

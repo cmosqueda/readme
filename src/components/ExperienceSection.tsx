@@ -13,7 +13,7 @@ export default function ExperienceSection() {
         <div className="github-month-divider">
           <strong>Career activity</strong>
           <i />
-          <span className="text-[11px] text-[color:var(--orb-muted)]">04 // TIMELINE</span>
+          <span className="text-[11px] text-[color:var(--orb-muted)]">05 // TIMELINE</span>
         </div>
         <div className="github-activity-timeline">
           <div className="github-activity-event-icon">
