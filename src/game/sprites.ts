@@ -1,4 +1,5 @@
 import { PALETTE } from "./palette";
+import { getArtCanvas } from "./gallery";
 import {
   ELEVATOR_X,
   TILE,
@@ -270,7 +271,7 @@ export function drawShipExteriorHull(
   const hullX = 4 * TILE;
   const hullY = 3 * TILE;
   const hullW = 52 * TILE;
-  const hullH = 26 * TILE;
+  const hullH = 34 * TILE;
   const hullRight = hullX + hullW;
   const hullBottom = hullY + hullH;
 
@@ -278,7 +279,7 @@ export function drawShipExteriorHull(
   pxRect(ctx, hullX, hullY, hullW, hullH, PALETTE.hull.shadow);
   pxRect(ctx, hullX + 2, hullY + 2, hullW - 4, hullH - 4, PALETTE.hull.dark);
 
-  // Top & bottom armored keel plates (ty 3..4 and ty 27..28)
+  // Top & bottom armored keel plates (ty 3..4 and ty 35..36)
   for (let tx = 4; tx < 56; tx += 1) {
     const px = tx * TILE;
     // Top roof plate
@@ -290,7 +291,7 @@ export function drawShipExteriorHull(
     pxRect(ctx, px + 11, hullY + 9, 2, 2, PALETTE.hull.bevel);
 
     // Bottom keel plate
-    const by = 27 * TILE;
+    const by = 35 * TILE;
     outlinedBox(ctx, px, by, TILE, TILE * 2, PALETTE.hull.mid, PALETTE.hull.bevel, PALETTE.hull.shadow);
     pxRect(ctx, px + 2, by + 5, TILE - 4, 3, PALETTE.hull.stripe);
     pxRect(ctx, px + 2, by + 5, TILE - 4, 1, PALETTE.hull.stripeLight);
@@ -299,7 +300,7 @@ export function drawShipExteriorHull(
   }
 
   // Left & right armored side bulkheads (tx 4..5 and tx 54..55)
-  for (let ty = 5; ty < 27; ty += 1) {
+  for (let ty = 5; ty < 35; ty += 1) {
     const py = ty * TILE;
     outlinedBox(ctx, hullX, py, TILE * 2, TILE, PALETTE.hull.mid, PALETTE.hull.bevel, PALETTE.hull.shadow);
     pxRect(ctx, hullX + 5, py + 4, 3, 8, PALETTE.hull.panel);
@@ -401,6 +402,34 @@ export function drawShipExteriorHull(
   void world;
 }
 
+function drawGalleryWall(
+  ctx: CanvasRenderingContext2D,
+  room: Room,
+  rx: number,
+  ry: number,
+  rw: number,
+  rh: number,
+): void {
+  // Wainscot paneling with chair rail along the lower wall
+  const wain = ry + rh - 26;
+  pxRect(ctx, rx, wain, rw, 26, PALETTE.hull.shadow, 0.65);
+  pxRect(ctx, rx, wain, rw, 2, room.accent, 0.35);
+  pxRect(ctx, rx, wain + 2, rw, 1, PALETTE.hull.ink, 0.6);
+  for (let gx = rx + 8; gx < rx + rw - 4; gx += 32) {
+    pxRect(ctx, gx, wain + 5, 1, 14, PALETTE.hull.ink, 0.5);
+    pxRect(ctx, gx + 1, wain + 5, 1, 14, PALETTE.hull.bevel, 0.12);
+  }
+
+  // Ceiling track-light rail with spot heads and soft wall washes
+  pxRect(ctx, rx, ry + 8, rw, 2, PALETTE.hull.mid);
+  pxRect(ctx, rx, ry + 8, rw, 1, PALETTE.hull.glint, 0.4);
+  for (let lx = rx + 24; lx < rx + rw - 12; lx += 40) {
+    pxRect(ctx, lx - 3, ry + 10, 6, 3, PALETTE.hull.dark);
+    pxRect(ctx, lx - 2, ry + 12, 4, 1, PALETTE.accent.amberBright, 0.9);
+    pxRect(ctx, lx - 14, ry + 14, 28, 30, room.accent, 0.03);
+  }
+}
+
 export function drawRoomBackground(
   ctx: CanvasRenderingContext2D,
   room: Room,
@@ -423,6 +452,11 @@ export function drawRoomBackground(
 
   pxRect(ctx, rx, ry + rh - 14, rw, 14, PALETTE.hull.shadow, 0.5);
   pxRect(ctx, rx, ry + rh - 15, rw, 1, PALETTE.hull.bevel, 0.22);
+
+  if (room.floorStyle === "gallery") {
+    drawGalleryWall(ctx, room, rx, ry, rw, rh);
+    return;
+  }
 
   // Vertical structural steel ribs & corner rivets every 4 tiles
   for (let gx = rx + 16; gx < rx + rw - 8; gx += 64) {
@@ -503,6 +537,7 @@ export function drawDeckFloorsAndShafts(
     { ty: 11, leftRoom: rooms[0], rightRoom: rooms[1] },
     { ty: 19, leftRoom: rooms[2], rightRoom: rooms[3] },
     { ty: 27, leftRoom: rooms[4], rightRoom: rooms[5] },
+    { ty: 35, leftRoom: rooms[6], rightRoom: rooms[7] },
   ];
 
   for (const row of floorRowDefs) {
@@ -512,8 +547,8 @@ export function drawDeckFloorsAndShafts(
       const isCenterWall = tx === 29 || tx === 30;
       const isShaft = tx === 26 || tx === 27 || tx === 34 || tx === 35;
 
-      // Bottom girder soffit + structural pipe on divider decks (ty 11 and 19)
-      if (row.ty < 27) {
+      // Bottom girder soffit + structural pipe on every divider deck (all but the keel floor)
+      if (row.ty < 35) {
         pxRect(ctx, x, fy + 16, TILE, 16, PALETTE.floor.beam);
         pxRect(ctx, x, fy + 16, TILE, 2, PALETTE.hull.shadow);
         // Horizontal coolant pipe running beneath floor deck
@@ -525,7 +560,7 @@ export function drawDeckFloorsAndShafts(
         }
       }
 
-      if (isShaft && row.ty < 27) continue;
+      if (isShaft && row.ty < 35) continue;
 
       const room = tx < 30 ? row.leftRoom : row.rightRoom;
       const nearDoorOrShaft = tx === 25 || tx === 28 || tx === 31 || tx === 33 || tx === 36;
@@ -586,6 +621,15 @@ export function drawDeckFloorsAndShafts(
           pxRect(ctx, x + 10, fy + 3, 4, 1, PALETTE.accent.emeraldBright, 0.7);
           pxRect(ctx, x, fy + 6, TILE, 8, PALETTE.floor.steelMid);
           break;
+        case "gallery":
+          // Polished oak parquet with staggered plank seams
+          pxRect(ctx, x, fy + 3, TILE, 11, "#4a3220");
+          pxRect(ctx, x, fy + 2, TILE, 2, "#7a5632");
+          pxRect(ctx, x, fy + 2, TILE, 1, "#a37a4c");
+          pxRect(ctx, x + (tx % 2) * 8 + 4, fy + 5, 1, 4, "#2e1e12");
+          pxRect(ctx, x, fy + 9, TILE, 1, "#2e1e12", 0.6);
+          pxRect(ctx, x + ((tx + 1) % 2) * 8 + 2, fy + 10, 1, 3, "#2e1e12");
+          break;
         case "copper":
           // Copper diamond-mesh grating (Ref 3 right bay)
           pxRect(ctx, x, fy + 3, TILE, 11, PALETTE.floor.copperDark);
@@ -599,8 +643,8 @@ export function drawDeckFloorsAndShafts(
     }
   }
 
-  // Center bulkhead solid upper wall blocks (ty 5..7, 13..15, 21..23)
-  [5, 13, 21].forEach((topTy) => {
+  // Center bulkhead solid upper wall blocks (ty 5..7, 13..15, 21..23, 29..31)
+  [5, 13, 21, 29].forEach((topTy) => {
     const bx = 29 * TILE;
     const by = topTy * TILE;
     outlinedBox(ctx, bx, by, TILE * 2, TILE * 3, PALETTE.hull.mid, PALETTE.hull.bevel, PALETTE.hull.shadow);
@@ -635,8 +679,8 @@ export function drawDeckFloorsAndShafts(
       pxRect(ctx, ladderLeft + 2, ry, ladderRight - ladderLeft - 2, 1, PALETTE.accent.orangeLight);
     }
 
-    // Beveled hatch ledges at Deck 3 (ty 11) and Deck 2 (ty 19)
-    [11 * TILE, 19 * TILE].forEach((hy) => {
+    // Beveled hatch ledges at decks 3, 2 and 1 (ty 11, 19, 27)
+    [11 * TILE, 19 * TILE, 27 * TILE].forEach((hy) => {
       pxRect(ctx, sx, hy, 7, 4, PALETTE.floor.tread);
       pxRect(ctx, sx + sw - 7, hy, 7, 4, PALETTE.floor.tread);
       pxRect(ctx, sx + 7, hy, sw - 14, 2, PALETTE.accent.amber, 0.45);
@@ -991,6 +1035,86 @@ export function drawDecor(
       pxRect(ctx, x + 24, floorY - 37, 2, 3, PALETTE.accent.orangeLight, pulse);
       break;
     }
+    case "art-frame":
+      drawArtPiece(ctx, item, now, false);
+      break;
+    case "art-screen":
+      drawArtPiece(ctx, item, now, true);
+      break;
+    case "gallery-bench": {
+      outlinedBox(ctx, x, floorY - 11, 36, 6, PALETTE.floor.copperMid, PALETTE.floor.copperLight, PALETTE.floor.copperDark);
+      pxRect(ctx, x + 3, floorY - 5, 3, 5, PALETTE.hull.dark);
+      pxRect(ctx, x + 30, floorY - 5, 3, 5, PALETTE.hull.dark);
+      pxRect(ctx, x + 5, floorY - 9, 26, 1, PALETTE.accent.amberBright, 0.18);
+      break;
+    }
+    case "sculpture": {
+      const bob = Math.round(Math.sin(now / 500 + x));
+      outlinedBox(ctx, x, floorY - 14, 20, 14, PALETTE.hull.panel, PALETTE.hull.glint, PALETTE.hull.shadow);
+      pxRect(ctx, x + 8, floorY - 9, 4, 2, PALETTE.accent.amber, 0.8);
+      pxRect(ctx, x - 3, floorY - 46, 26, 34, PALETTE.accent.amberBright, 0.04);
+      if (variant === 1) {
+        // Orbiting-sphere piece
+        pxRect(ctx, x + 6, floorY - 27 + bob, 8, 8, PALETTE.accent.cyan);
+        pxRect(ctx, x + 7, floorY - 26 + bob, 3, 3, PALETTE.accent.cyanBright);
+        pxRect(ctx, x + 2, floorY - 24 + bob, 16, 1, PALETTE.suit.white, 0.7);
+      } else {
+        // Faceted violet crystal
+        pxRect(ctx, x + 8, floorY - 30 + bob, 4, 4, PALETTE.accent.violet);
+        pxRect(ctx, x + 5, floorY - 26 + bob, 10, 7, PALETTE.accent.violet);
+        pxRect(ctx, x + 7, floorY - 19 + bob, 6, 3, PALETTE.accent.coralDark);
+        pxRect(ctx, x + 7, floorY - 25 + bob, 3, 3, PALETTE.suit.white, 0.75);
+      }
+      break;
+    }
+  }
+}
+
+function drawArtPiece(
+  ctx: CanvasRenderingContext2D,
+  item: DecorItem,
+  now: number,
+  screen: boolean,
+): void {
+  const w = item.w ?? 36;
+  const h = item.h ?? 28;
+  const x = item.x;
+  const top = item.floorY - 52 - Math.round(h / 2);
+  const cx = x + Math.round(w / 2);
+
+  // Spotlight wash on the wall + track lamp
+  pxRect(ctx, x - 8, top - 6, w + 16, h + 26, PALETTE.accent.amberBright, 0.035);
+  pxRect(ctx, x - 4, top - 4, w + 8, h + 14, PALETTE.accent.amberBright, 0.035);
+  pxRect(ctx, cx - 6, top - 12, 12, 3, PALETTE.hull.mid);
+  pxRect(ctx, cx - 4, top - 9, 8, 2, PALETTE.accent.amberBright, 0.9);
+
+  if (screen) {
+    outlinedBox(ctx, x - 3, top - 3, w + 6, h + 6, PALETTE.hull.dark, PALETTE.accent.cyan, PALETTE.hull.ink);
+  } else {
+    outlinedBox(ctx, x - 4, top - 4, w + 8, h + 8, PALETTE.accent.amberDark, PALETTE.accent.amber, PALETTE.hull.ink);
+    pxRect(ctx, x - 2, top - 2, w + 4, h + 4, "#e8dfc8");
+  }
+
+  const art = getArtCanvas(screen, item.variant ?? 0, w, h, now);
+  if (art) {
+    ctx.drawImage(art, x, top, w, h);
+  } else {
+    // Placeholder while the artwork streams in
+    pxRect(ctx, x, top, w, h, "#1a1330");
+    const sweep = Math.floor((now / 40) % (w + 12)) - 6;
+    const left = Math.max(x, x + sweep);
+    const right = Math.min(x + w, x + sweep + 6);
+    pxRect(ctx, left, top, right - left, h, PALETTE.accent.violet, 0.22);
+  }
+
+  // Glass glint + wall label
+  pxRect(ctx, x + 2, top + 2, 6, 1, PALETTE.suit.white, 0.3);
+  pxRect(ctx, x + 2, top + 3, 3, 1, PALETTE.suit.white, 0.2);
+  const labelY = top + h + (screen ? 6 : 7);
+  pxRect(ctx, cx - 8, labelY, 16, 4, PALETTE.hull.ink);
+  pxRect(ctx, cx - 6, labelY + 1, 12, 2, screen ? PALETTE.accent.cyan : PALETTE.accent.amber, 0.8);
+  if (screen && Math.sin(now / 420 + x) > 0) {
+    pxRect(ctx, x + w - 4, top + 2, 2, 2, PALETTE.accent.red);
   }
 }
 
@@ -1002,7 +1126,7 @@ export function drawElevatorShaft(
   const shaftX = ELEVATOR_X - TILE;
   const shaftW = TILE * 2;
   const topY = 5 * TILE;
-  const bottomY = 27 * TILE;
+  const bottomY = 35 * TILE;
 
   // Recessed lift shaft core + subtle cyan guide rails
   pxRect(ctx, shaftX + 2, topY, shaftW - 4, bottomY - topY, PALETTE.space.void, 0.88);
@@ -1088,7 +1212,7 @@ export function drawAirlockDoor(
   if (door.deck < 3) {
     pxRect(ctx, dx + dw - 4, dy + 11, 2, 2, cabHere ? PALETTE.accent.cyan : PALETTE.hull.bevel);
   }
-  if (door.deck > 1) {
+  if (door.deck > 0) {
     pxRect(ctx, dx + dw - 4, dy + 15, 2, 2, cabHere ? PALETTE.accent.cyan : PALETTE.hull.bevel);
   }
 
@@ -1204,6 +1328,14 @@ function drawStationHologram(
       pxRect(ctx, cx - 1, cy - 4, 2, 8, color);
       pxRect(ctx, cx - 4, cy - 1, 8, 2, color);
       pxRect(ctx, cx - 2, cy - 2, 4, 4, PALETTE.suit.white, 0.85);
+      break;
+    case "gallery":
+      // Framed picture icon
+      pxRect(ctx, cx - 4, cy - 4, 8, 8, PALETTE.accent.amber);
+      pxRect(ctx, cx - 3, cy - 3, 6, 6, PALETTE.hull.ink);
+      pxRect(ctx, cx - 2, cy - 2, 4, 2, color);
+      pxRect(ctx, cx - 2, cy, 2, 2, PALETTE.accent.cyanBright);
+      pxRect(ctx, cx, cy, 2, 2, PALETTE.suit.white, 0.85);
       break;
     case "contact":
       // Signal dish / wave icon
@@ -1443,7 +1575,7 @@ export function drawPixelRadar(
   const my0 = Math.round(cy - mapH / 2);
 
   // Draw the 3 deck lines & 2 vertical shafts
-  [11, 19, 27].forEach((floorTy) => {
+  [11, 19, 27, 35].forEach((floorTy) => {
     const y = my0 + Math.round(((floorTy * TILE) / WORLD_H) * mapH);
     const x1 = mx0 + Math.round(((6 * TILE) / WORLD_W) * mapW);
     const x2 = mx0 + Math.round(((54 * TILE) / WORLD_W) * mapW);
@@ -1452,13 +1584,13 @@ export function drawPixelRadar(
   for (const shaft of world.shafts) {
     const x = mx0 + Math.round((((shaft.tx + 1) * TILE) / WORLD_W) * mapW);
     const y1 = my0 + Math.round(((11 * TILE) / WORLD_H) * mapH);
-    const y2 = my0 + Math.round(((27 * TILE) / WORLD_H) * mapH);
+    const y2 = my0 + Math.round(((35 * TILE) / WORLD_H) * mapH);
     pxRect(ctx, x, y1, 1, y2 - y1, PALETTE.accent.orangeLight, 0.7);
   }
   // Center elevator shaft & cab indicator
   const ex = mx0 + Math.round((ELEVATOR_X / WORLD_W) * mapW);
   const ey1 = my0 + Math.round(((5 * TILE) / WORLD_H) * mapH);
-  const ey2 = my0 + Math.round(((27 * TILE) / WORLD_H) * mapH);
+  const ey2 = my0 + Math.round(((35 * TILE) / WORLD_H) * mapH);
   pxRect(ctx, ex, ey1, 1, ey2 - ey1, PALETTE.accent.cyan, 0.55);
   const cabDotY = my0 + Math.round(((elevator.cabY - 12) / WORLD_H) * mapH);
   pxRect(ctx, ex - 1, cabDotY, 3, 2, PALETTE.accent.cyanBright);

@@ -27,6 +27,7 @@ import {
   TILE,
   WORLD_H,
   WORLD_W,
+  type DeckId,
   type ElevatorState,
   type GameSoundEvent,
   type Particle,
@@ -46,10 +47,11 @@ type DpadState = {
 
 const EMPTY_DPAD: DpadState = { left: false, right: false, up: false, down: false };
 
-const DECK_CHOICES: { deck: 1 | 2 | 3; subtitle: string }[] = [
+const DECK_CHOICES: { deck: DeckId; subtitle: string }[] = [
   { deck: 3, subtitle: "RESEARCH LAB · BRIDGE" },
   { deck: 2, subtitle: "CENTRAL DECK · CREW LOUNGE" },
   { deck: 1, subtitle: "HYDRO BIO-DOME · ENGINE & COMMS" },
+  { deck: 0, subtitle: "ART GALLERY · EXHIBITION HALL" },
 ];
 
 function detectTouchMode(): boolean {
@@ -109,7 +111,7 @@ export default function RocketGame() {
   const lastNearIdRef = useRef("");
   const lastAtElevatorRef = useRef(false);
   const lastLiftRidingRef = useRef(false);
-  const lastLiftDeckRef = useRef<1 | 2 | 3>(2);
+  const lastLiftDeckRef = useRef<DeckId>(2);
   const isTouchRef = useRef(detectTouchMode());
 
   const [view, setView] = useState(initialView);
@@ -119,7 +121,7 @@ export default function RocketGame() {
   const [near, setNear] = useState<Station | null>(null);
   const [atElevator, setAtElevator] = useState(false);
   const [elevatorRiding, setElevatorRiding] = useState(false);
-  const [elevatorDeck, setElevatorDeck] = useState<1 | 2 | 3>(2);
+  const [elevatorDeck, setElevatorDeck] = useState<DeckId>(2);
   const [panel, setPanel] = useState<StationId | null>(null);
   const [mapOpen, setMapOpen] = useState(false);
   const [liftMenuOpen, setLiftMenuOpen] = useState(false);
@@ -194,7 +196,7 @@ export default function RocketGame() {
     setPanel(null);
   }, []);
 
-  const rideElevatorTo = useCallback((targetDeck: 1 | 2 | 3) => {
+  const rideElevatorTo = useCallback((targetDeck: DeckId) => {
     gameAudio.unlock();
     setLiftMenuOpen(false);
     commandElevator(elevatorRef.current, playerRef.current, targetDeck);
@@ -327,9 +329,9 @@ export default function RocketGame() {
           if (standingAtLift) {
             const curDeck = deckAtY(player.y);
             if (upJustPressedRef.current && curDeck < 3) {
-              commandElevator(elevator, player, (curDeck + 1) as 1 | 2 | 3);
-            } else if (downJustPressedRef.current && curDeck > 1) {
-              commandElevator(elevator, player, (curDeck - 1) as 1 | 2 | 3);
+              commandElevator(elevator, player, (curDeck + 1) as DeckId);
+            } else if (downJustPressedRef.current && curDeck > 0) {
+              commandElevator(elevator, player, (curDeck - 1) as DeckId);
             }
           }
           upJustPressedRef.current = false;

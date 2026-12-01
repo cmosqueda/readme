@@ -1,19 +1,47 @@
 import type { CSSProperties } from "react";
 import { Link } from "react-router-dom";
-import { X } from "lucide-react";
+import { ArrowRight, X } from "lucide-react";
 import { contactLinks } from "../data/contact";
 import { personas, summaryTags } from "../data/identity";
 import { profile, specCards } from "../data/profile";
 import { workflowPrinciples } from "../data/workflowApproach";
 import { stations, type StationId } from "../game/world";
 import { getAllBlogPosts, getAllExperiences, getAllProjects } from "../lib/content";
+import { artStill, categoryLabel, useArtGallery } from "../lib/art";
 
 type Props = {
   stationId: StationId;
   onClose: () => void;
 };
 
+function GalleryPanel() {
+  const state = useArtGallery();
+
+  if (state.status === "loading") return <p className="rp-copy">Calibrating gallery lights...</p>;
+  if (state.status === "error") return <p className="rp-copy">The gallery feed is offline right now. Try again in a moment.</p>;
+
+  const { items, categories } = state.data;
+  const preview = items.filter((item) => item.kind !== "pdf").slice(0, 6);
+
+  return (
+    <div className="rp-panel-stack">
+      <p className="rp-lead">{items.length} creative works across {categories.length} collections: branding, layouts, illustration, and motion.</p>
+      <div className="rp-chips">
+        {categories.map((category) => <span key={category} className="rp-chip">{categoryLabel(category)}</span>)}
+      </div>
+      <div className="rp-art-grid">
+        {preview.map((item) => (
+          <img key={item.id} src={artStill(item, 240)} alt={item.title} loading="lazy" referrerPolicy="no-referrer" />
+        ))}
+      </div>
+      <Link className="rp-link" to="/art-gallery">OPEN FULL ART GALLERY <ArrowRight size={11} style={{ display: "inline" }} /></Link>
+    </div>
+  );
+}
+
 function PanelBody({ stationId }: { stationId: StationId }) {
+  if (stationId === "gallery") return <GalleryPanel />;
+
   if (stationId === "about") {
     const identity = personas.rocket;
     return (
