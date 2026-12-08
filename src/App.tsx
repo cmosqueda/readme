@@ -1,13 +1,21 @@
 import { createBrowserRouter, Outlet, RouterProvider } from "react-router-dom";
+import { MotionConfig } from "framer-motion";
 import Home from "./pages/Home";
-import BlogPostPage from "./components/BlogPostPage";
-import ProjectPage from "./components/ProjectPage";
-import ArtGalleryPage from "./components/ArtGalleryPage";
-import Studio from "./pages/Studio";
+import loadBody from "virtual:portfolio-body-loaders";
 import { PersonaProvider } from "./context/PersonaContext";
+
+async function readBody(collection: "blogs" | "projects", slug: string | undefined) {
+  const load = slug && loadBody[`${collection}/${slug}`];
+  return load ? (await load()).default : null;
+}
+
+function RouteLoading() {
+  return <p className="p-6 font-mono text-sm github-muted" role="status">Loading portfolio…</p>;
+}
 
 const router = createBrowserRouter([
   {
+    HydrateFallback: RouteLoading,
     element: (
       <PersonaProvider>
         <Outlet />
@@ -15,14 +23,22 @@ const router = createBrowserRouter([
     ),
     children: [
       { path: "/", element: <Home /> },
-      { path: "/blogs/:slug", element: <BlogPostPage /> },
-      { path: "/projects/:slug", element: <ProjectPage /> },
-      { path: "/art-gallery", element: <ArtGalleryPage /> },
-      { path: "/studio", element: <Studio /> },
+      {
+        path: "/blogs/:slug",
+        loader: ({ params }) => readBody("blogs", params.slug),
+        lazy: async () => ({ Component: (await import("./components/BlogPostPage")).default }),
+      },
+      {
+        path: "/projects/:slug",
+        loader: ({ params }) => readBody("projects", params.slug),
+        lazy: async () => ({ Component: (await import("./components/ProjectPage")).default }),
+      },
+      { path: "/art-gallery", lazy: async () => ({ Component: (await import("./components/ArtGalleryPage")).default }) },
+      { path: "/studio", lazy: async () => ({ Component: (await import("./pages/Studio")).default }) },
     ],
   },
 ]);
 
 export default function App() {
-  return <RouterProvider router={router} />;
+  return <MotionConfig reducedMotion="user"><RouterProvider router={router} /></MotionConfig>;
 }

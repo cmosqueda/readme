@@ -8,7 +8,7 @@ export default memo(function MobileProfileCard() {
   const { identity } = usePersona();
 
   return (
-    <aside className="github-mobile-profile orbital-mobile-profile mx-auto w-full max-w-5xl md:hidden">
+    <aside className="orbital-mobile-profile mx-auto w-full max-w-5xl">
       <div className="flex items-center gap-4">
         <ProfilePhotoPreview sizeClassName="github-avatar h-20 w-20 shrink-0" />
         <div className="min-w-0">

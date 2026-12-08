@@ -1,3 +1,4 @@
+import "./Studio.css";
 import {
   ArrowUp,
   BookMarked,

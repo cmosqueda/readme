@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Moon, Sun } from "lucide-react";
+import { useMediaQuery } from "../lib/useMediaQuery";
 
 type ContributionDay = { contributionCount: number; date: string; weekday: number };
 type ContributionCalendar = { totalContributions: number; weeks: Array<{ contributionDays: ContributionDay[] }> };
@@ -1199,6 +1200,11 @@ function drawFeed(ctx: CanvasRenderingContext2D, x: number, y: number, amount: n
 
 export default function ContributionGrass() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const coarsePointer = useMediaQuery("(pointer: coarse)");
+  const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
+  const [touchMotionEnabled, setTouchMotionEnabled] = useState(false);
+  const waitingForTouchActivation = coarsePointer && !reducedMotion && !touchMotionEnabled;
+  const staticFrame = reducedMotion || waitingForTouchActivation;
   const [calendar, setCalendar] = useState<ContributionCalendar>(createDemoCalendar);
   const [years, setYears] = useState<YearMeta[]>([]);
   const [selectedYear, setSelectedYear] = useState<number | null>(null);
@@ -1377,11 +1383,11 @@ export default function ContributionGrass() {
     const decorRand = mulberry32(year * 97 + 13);
 
     const hovered = { index: -1 };
+    let tap: { id: number; x: number; y: number } | null = null;
     const hits: FishHit[] = [];
     /** Indices of fish currently darting at feed (for a faster tail wag). */
     const seeking = new Set<number>();
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let inView = true;
+    let inView = false;
     let documentVisible = !document.hidden;
     let raf = 0;
     let lastFrame = 0;
@@ -1744,8 +1750,9 @@ export default function ContributionGrass() {
     };
 
     const draw = (time = 0) => {
-      if (!ensureSize()) return;
-      if (reducedMotion) {
+      raf = 0;
+      if (!width) return;
+      if (staticFrame) {
         lastTime = time;
         step(0, 0, 0);
         return;
@@ -1779,7 +1786,7 @@ export default function ContributionGrass() {
       // "Plop" ring where the pinch lands.
       ripples.push({ nx, ny, r: 1, life: 0.7 });
       if (ripples.length > 8) ripples.splice(0, ripples.length - 8);
-      if (reducedMotion) draw();
+      if (staticFrame) draw();
     };
     // Exposed for the accessible "drop feed" button (random pinch near the top).
     feedRef.current = () => {
@@ -1787,6 +1794,8 @@ export default function ContributionGrass() {
     };
 
     const onPointerMove = (event: PointerEvent) => {
+      if (tap?.id === event.pointerId && Math.hypot(event.clientX - tap.x, event.clientY - tap.y) > 8) tap = null;
+      if (waitingForTouchActivation || event.pointerType === "touch") return;
       const rect = canvas.getBoundingClientRect();
       const x = event.clientX - rect.left;
       const y = event.clientY - rect.top;
@@ -1798,17 +1807,25 @@ export default function ContributionGrass() {
         if (dx * dx + dy * dy <= h.r * h.r) {
           hovered.index = i;
           setTooltip({ ...h.day, x, y });
-          if (reducedMotion) draw();
+          if (staticFrame) draw();
           return;
         }
       }
       if (hovered.index !== -1) {
         hovered.index = -1;
         setTooltip(null);
-        if (reducedMotion) draw();
+        if (staticFrame) draw();
       }
     };
     const onPointerDown = (event: PointerEvent) => {
+      if (waitingForTouchActivation || !event.isPrimary || event.button !== 0) return;
+      tap = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    };
+    const onPointerUp = (event: PointerEvent) => {
+      if (tap?.id !== event.pointerId) return;
+      const moved = Math.hypot(event.clientX - tap.x, event.clientY - tap.y) > 8;
+      tap = null;
+      if (moved) return;
       const rect = canvas.getBoundingClientRect();
       if (rect.width > 0 && rect.height > 0) {
         dropAt((event.clientX - rect.left) / rect.width, (event.clientY - rect.top) / rect.height);
@@ -1816,49 +1833,59 @@ export default function ContributionGrass() {
       onPointerMove(event);
     };
     const clearPointer = () => {
+      tap = null;
       hovered.index = -1;
       setTooltip(null);
-      if (reducedMotion) draw();
+      if (staticFrame && !waitingForTouchActivation) draw();
+    };
+    const updateLoop = () => {
+      if (!inView || !documentVisible) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      } else if (!raf && width) {
+        lastFrame = 0;
+        lastTime = 0;
+        if (staticFrame) draw();
+        else raf = requestAnimationFrame(draw);
+      }
     };
     const observer = new IntersectionObserver(
       ([entry]) => {
         inView = entry?.isIntersecting ?? false;
-        if (inView && !reducedMotion && documentVisible && !raf) {
-          lastFrame = 0;
-          raf = requestAnimationFrame(draw);
-        }
+        updateLoop();
       },
       { threshold: 0.05 },
     );
     const onVisibilityChange = () => {
       documentVisible = !document.hidden;
-      if (documentVisible && inView && !reducedMotion && !raf) {
-        lastFrame = 0;
-        raf = requestAnimationFrame(draw);
-      }
+      updateLoop();
     };
-    const resizeObserver = new ResizeObserver(() => {
-      if (reducedMotion) draw();
-      else if (!raf && inView && documentVisible) raf = requestAnimationFrame(draw);
-    });
+    const onResize = () => {
+      if (ensureSize()) updateLoop();
+    };
+    const resizeObserver = new ResizeObserver(onResize);
     canvas.addEventListener("pointermove", onPointerMove);
     canvas.addEventListener("pointerdown", onPointerDown);
+    canvas.addEventListener("pointerup", onPointerUp);
+    canvas.addEventListener("pointercancel", clearPointer);
     canvas.addEventListener("pointerleave", clearPointer);
     document.addEventListener("visibilitychange", onVisibilityChange);
     observer.observe(canvas);
     resizeObserver.observe(canvas);
-    draw();
+    ensureSize();
     return () => {
       cancelAnimationFrame(raf);
       raf = 0;
       canvas.removeEventListener("pointermove", onPointerMove);
       canvas.removeEventListener("pointerdown", onPointerDown);
+      canvas.removeEventListener("pointerup", onPointerUp);
+      canvas.removeEventListener("pointercancel", clearPointer);
       canvas.removeEventListener("pointerleave", clearPointer);
       document.removeEventListener("visibilitychange", onVisibilityChange);
       observer.disconnect();
       resizeObserver.disconnect();
     };
-  }, [calendar, selectedYear, isDark]);
+  }, [calendar, selectedYear, isDark, staticFrame, waitingForTouchActivation]);
 
   const displayYear = selectedYear ?? yearFromCalendar(calendar);
   const activeDays = calendar.weeks.flatMap((w) => w.contributionDays).filter((d) => d.contributionCount > 0).length;
@@ -1925,16 +1952,16 @@ export default function ContributionGrass() {
         <canvas
           ref={canvasRef}
           className="contribution-aquarium-canvas"
-          aria-label={`${calendar.totalContributions} GitHub contributions in ${displayYear} visualized as pixel fish in the ${isDark ? "night" : "day"} ${sceneryName} reef. Activate the Drop feed button or click the tank to feed them.`}
-          title="Click to drop fish feed"
+          aria-label={`${calendar.totalContributions} GitHub contributions in ${displayYear} visualized as pixel fish in the ${isDark ? "night" : "day"} ${sceneryName} reef. ${waitingForTouchActivation ? "Start the aquarium to watch the fish swim." : "Activate the Drop feed button or click the tank to feed them."}`}
+          title={waitingForTouchActivation ? undefined : "Click to drop fish feed"}
         />
         <button
           type="button"
           className="aquarium-feed-btn aquarium-feed-btn--overlay"
-          onClick={() => feedRef.current()}
-          title="Drop a pinch of fish feed"
+          onClick={() => waitingForTouchActivation ? setTouchMotionEnabled(true) : feedRef.current()}
+          title={waitingForTouchActivation ? undefined : "Drop a pinch of fish feed"}
         >
-          Drop feed
+          {waitingForTouchActivation ? "Start aquarium" : "Drop feed"}
         </button>
         {tooltip && (
           <div className="contribution-aquarium-tooltip" style={{ left: tooltip.x, top: tooltip.y }}>
@@ -1948,8 +1975,10 @@ export default function ContributionGrass() {
       </noscript>
       <p>
         {hasLiveData
-          ? `${displayYear} ${sceneryName} reef — ${activeDays} active ${activeDays === 1 ? "day" : "days"} = ${Math.min(activeDays, MAX_FISH)} fish, ${calendar.totalContributions} contributions. The tank resets every January with new scenery; pick a year to revisit its reef. Hover a fish, or click the water to drop feed and watch them swarm it.`
-          : "Demo reefs shown locally — use the year toggle in the tank to preview past years. Live GitHub activity refreshes daily after the workflow runs. Click the water to drop feed."}
+          ? `${displayYear} ${sceneryName} reef — ${activeDays} active ${activeDays === 1 ? "day" : "days"} = ${Math.min(activeDays, MAX_FISH)} fish, ${calendar.totalContributions} contributions. The tank resets every January with new scenery; pick a year to revisit its reef.`
+          : "Demo reefs shown locally — use the year toggle in the tank to preview past years. Live GitHub activity refreshes daily after the workflow runs."}
+        {" "}
+        {waitingForTouchActivation ? "Start the aquarium to watch the fish swim." : "Hover a fish, or tap the water to drop feed."}
       </p>
     </div>
   );

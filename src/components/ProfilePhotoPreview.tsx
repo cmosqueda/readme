@@ -61,7 +61,7 @@ export default function ProfilePhotoPreview({ sizeClassName }: Props) {
               animate="visible"
               exit="exit"
               onClick={() => setIsPreviewOpen(false)}
-              className="fixed inset-0 z-[200] flex items-center justify-center bg-[#02060e]/80 p-6 backdrop-blur-md sm:p-8"
+              className="fixed inset-0 z-[200] flex items-center justify-center bg-[#02060e]/85 p-6 sm:p-8"
               role="dialog"
               aria-modal="true"
               aria-label="Profile photo preview"

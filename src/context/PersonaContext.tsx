@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { useReducedMotion } from "framer-motion";
 import { useLocation } from "react-router-dom";
 import {
   isPersonaId,
@@ -49,7 +48,6 @@ function writeThemeColor(persona: PersonaId, theme: Theme) {
 export function PersonaProvider({ children }: { children: ReactNode }) {
   const [persona, setPersona] = useState<PersonaId>(getInitialPersona);
   const [preferredTheme, setPreferredTheme] = useState<Theme>(getInitialPreferredTheme);
-  const prefersReducedMotion = useReducedMotion() ?? false;
   const location = useLocation();
 
   const theme: Theme = persona === "rocket" ? "dark" : preferredTheme;
@@ -85,7 +83,7 @@ export function PersonaProvider({ children }: { children: ReactNode }) {
   }, [location.key, persona]);
 
   const togglePersona = useCallback(
-    (anchor?: HTMLElement | null) => {
+    () => {
       const next: PersonaId = currentRef.current.persona === "rocket" ? "christine" : "rocket";
       const nextTheme: Theme = next === "rocket" ? "dark" : currentRef.current.preferredTheme;
 
@@ -95,19 +93,17 @@ export function PersonaProvider({ children }: { children: ReactNode }) {
         writeThemeColor(next, nextTheme);
         try {
           localStorage.setItem(PERSONA_STORAGE_KEY, next);
-        } catch {
-          return;
-        }
+        } catch { /* Keep the current choice for this visit. */ }
         setPersona(next);
       };
 
-      runViewTransition(apply, anchor, !prefersReducedMotion);
+      runViewTransition(apply);
     },
-    [prefersReducedMotion],
+    [],
   );
 
   const toggleTheme = useCallback(
-    (anchor?: HTMLElement | null) => {
+    () => {
       if (currentRef.current.persona === "rocket") return;
 
       const next: Theme = currentRef.current.preferredTheme === "dark" ? "light" : "dark";
@@ -117,15 +113,13 @@ export function PersonaProvider({ children }: { children: ReactNode }) {
         writeThemeColor(currentRef.current.persona, next);
         try {
           localStorage.setItem(THEME_STORAGE_KEY, next);
-        } catch {
-          return;
-        }
+        } catch { /* Keep the current choice for this visit. */ }
         setPreferredTheme(next);
       };
 
-      runViewTransition(apply, anchor, !prefersReducedMotion);
+      runViewTransition(apply);
     },
-    [prefersReducedMotion],
+    [],
   );
 
   const value = useMemo<PersonaContextValue>(

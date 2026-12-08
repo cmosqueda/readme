@@ -1,3 +1,4 @@
+import "./RocketGame.css";
 import {
   useCallback,
   useEffect,

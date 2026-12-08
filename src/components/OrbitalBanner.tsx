@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
-import { motion, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
+import { motion, useInView, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
 import BrandMark from "./BrandMark";
+import { useMediaQuery } from "../lib/useMediaQuery";
 
 type Star = {
   x: number;
@@ -59,6 +60,9 @@ export default function OrbitalBanner() {
   const stripRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const prefersReducedMotion = useReducedMotion() ?? false;
+  const inViewport = useInView(stripRef);
+  const animateRocket = inViewport && !prefersReducedMotion;
+  const lightweight = useMediaQuery("(pointer: coarse), (max-width: 639px)");
 
   const pointerRef = useRef<PointerPhysics>({
     x: 0,
@@ -119,17 +123,58 @@ export default function OrbitalBanner() {
     let inView = true;
     let docVisible = typeof document !== "undefined" ? !document.hidden : true;
     let lastTime = 0;
+    const frameInterval = lightweight ? 32 : 0;
+    const backdrop = document.createElement("canvas");
+    const backdropContext = backdrop.getContext("2d");
+    if (!backdropContext) return;
+    let backdropReady = false;
+
+    const drawBackdrop = (surface: CanvasRenderingContext2D, offsetX = 0, offsetY = 0) => {
+      const base = surface.createLinearGradient(0, 0, width, height);
+      base.addColorStop(0, "#02050c");
+      base.addColorStop(0.5, "#030814");
+      base.addColorStop(1, "#02050d");
+      surface.fillStyle = base;
+      surface.fillRect(0, 0, width, height);
+
+      const left = surface.createRadialGradient(
+        width * (0.1 + offsetX * 0.04), height * (0.45 + offsetY * 0.05), 0,
+        width * 0.1, height * 0.45, width * 0.42,
+      );
+      left.addColorStop(0, "rgba(56, 139, 253, 0.24)");
+      left.addColorStop(0.55, "rgba(37, 99, 235, 0.07)");
+      left.addColorStop(1, "transparent");
+      surface.fillStyle = left;
+      surface.fillRect(0, 0, width, height);
+
+      const right = surface.createRadialGradient(
+        width * (0.86 + offsetX * 0.05), height * (0.48 + offsetY * 0.08), 0,
+        width * 0.86, height * 0.48, width * 0.36,
+      );
+      right.addColorStop(0, "rgba(244, 63, 94, 0.24)");
+      right.addColorStop(0.5, "rgba(244, 63, 94, 0.1)");
+      right.addColorStop(1, "transparent");
+      surface.fillStyle = right;
+      surface.fillRect(0, 0, width, height);
+    };
 
     const syncSize = () => {
       const rect = canvas.getBoundingClientRect();
-      width = Math.max(320, Math.round(rect.width || 960));
-      height = Math.max(160, Math.round(rect.height || 220));
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = Math.max(1, Math.round(rect.width));
+      height = Math.max(1, Math.round(rect.height));
+      dpr = Math.min(window.devicePixelRatio || 1, lightweight ? 1.25 : 2);
       const targetW = Math.round(width * dpr);
       const targetH = Math.round(height * dpr);
       if (canvas.width !== targetW || canvas.height !== targetH) {
         canvas.width = targetW;
         canvas.height = targetH;
+      }
+      if (backdrop.width !== targetW || backdrop.height !== targetH || !backdropReady) {
+        backdrop.width = targetW;
+        backdrop.height = targetH;
+        backdropContext.setTransform(dpr, 0, 0, dpr, 0, 0);
+        drawBackdrop(backdropContext);
+        backdropReady = true;
       }
       const p = pointerRef.current;
       if (!p.active && p.smoothX === 0 && p.smoothY === 0) {
@@ -151,8 +196,8 @@ export default function OrbitalBanner() {
         : ((t * 110) % (width * 1.4)) - width * 0.2;
 
       const warpR = 175;
+      const hasWarp = !prefersReducedMotion && p.strength > 0.005;
       const warpPoint = (px: number, py: number): [number, number] => {
-        if (prefersReducedMotion || p.strength <= 0.005) return [px, py];
         const dx = px - p.smoothX;
         const dy = py - p.smoothY;
         const dist = Math.hypot(dx, dy);
@@ -195,11 +240,16 @@ export default function OrbitalBanner() {
         const depthAlpha = 0.055 + Math.max(0, Math.min(1, y / height)) * 0.115;
         ctx.strokeStyle = `rgba(96, 165, 250, ${depthAlpha})`;
         ctx.beginPath();
-        for (let s = 0; s <= hSegments; s += 1) {
-          const sx = -60 + (s / hSegments) * (width + 120);
-          const [wx, wy] = warpPoint(sx, y);
-          if (s === 0) ctx.moveTo(wx, wy);
-          else ctx.lineTo(wx, wy);
+        if (hasWarp) {
+          for (let s = 0; s <= hSegments; s += 1) {
+            const sx = -60 + (s / hSegments) * (width + 120);
+            const [wx, wy] = warpPoint(sx, y);
+            if (s === 0) ctx.moveTo(wx, wy);
+            else ctx.lineTo(wx, wy);
+          }
+        } else {
+          ctx.moveTo(-60, y);
+          ctx.lineTo(width + 60, y);
         }
         ctx.stroke();
       }
@@ -224,13 +274,18 @@ export default function OrbitalBanner() {
 
         ctx.strokeStyle = "rgba(56, 189, 248, 0.1)";
         ctx.beginPath();
-        for (let s = 0; s <= vSegments; s += 1) {
-          const ly = yStart + (s / vSegments) * (yEnd - yStart);
-          const tFrac = (ly - vanishY) / totalSpan;
-          const lx = vanishX + (bottomX - vanishX) * tFrac;
-          const [wx, wy] = warpPoint(lx, ly);
-          if (s === 0) ctx.moveTo(wx, wy);
-          else ctx.lineTo(wx, wy);
+        if (hasWarp) {
+          for (let s = 0; s <= vSegments; s += 1) {
+            const ly = yStart + (s / vSegments) * (yEnd - yStart);
+            const tFrac = (ly - vanishY) / totalSpan;
+            const lx = vanishX + (bottomX - vanishX) * tFrac;
+            const [wx, wy] = warpPoint(lx, ly);
+            if (s === 0) ctx.moveTo(wx, wy);
+            else ctx.lineTo(wx, wy);
+          }
+        } else {
+          ctx.moveTo(vanishX + (bottomX - vanishX) * ((yStart - vanishY) / totalSpan), yStart);
+          ctx.lineTo(vanishX + (bottomX - vanishX) * ((yEnd - vanishY) / totalSpan), yEnd);
         }
         ctx.stroke();
 
@@ -248,14 +303,14 @@ export default function OrbitalBanner() {
               ? (1 - waveDist / 120) * (0.35 + Math.max(0, Math.min(1, iy / height)) * 0.45)
               : 0;
 
-          const cursorDist = Math.hypot(ix - p.smoothX, iy - p.smoothY);
+          const cursorDist = hasWarp ? Math.hypot(ix - p.smoothX, iy - p.smoothY) : Infinity;
           const cursorPulse =
             !prefersReducedMotion && p.strength > 0.01 && cursorDist < warpR
               ? (1 - cursorDist / warpR) * p.strength
               : 0;
 
           if (wavePulse > 0.01 || cursorPulse > 0.02) {
-            const [wx, wy] = warpPoint(ix, iy);
+            const [wx, wy] = hasWarp ? warpPoint(ix, iy) : [ix, iy];
             const intensity = Math.min(1, wavePulse + cursorPulse);
             const nodeSize = 2.4 + cursorPulse * 2;
             ctx.fillStyle =
@@ -269,7 +324,10 @@ export default function OrbitalBanner() {
     };
 
     const drawFrame = (timeMs: number) => {
-      syncSize();
+      if (lastTime && timeMs - lastTime < frameInterval) {
+        rafId = requestAnimationFrame(drawFrame);
+        return;
+      }
       const t = timeMs / 1000;
       const dt = lastTime ? Math.min(0.05, (timeMs - lastTime) / 1000) : 0.016;
       lastTime = timeMs;
@@ -294,42 +352,11 @@ export default function OrbitalBanner() {
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      // Deep obsidian space canvas
-      const baseGrad = ctx.createLinearGradient(0, 0, width, height);
-      baseGrad.addColorStop(0, "#02050c");
-      baseGrad.addColorStop(0.5, "#030814");
-      baseGrad.addColorStop(1, "#02050d");
-      ctx.fillStyle = baseGrad;
-      ctx.fillRect(0, 0, width, height);
-
-      // Ambient studio rim lights shifting gently with pointer
-      const leftGlow = ctx.createRadialGradient(
-        width * (0.1 + p.smoothNx * 0.04),
-        height * (0.45 + p.smoothNy * 0.05),
-        0,
-        width * 0.1,
-        height * 0.45,
-        width * 0.42,
-      );
-      leftGlow.addColorStop(0, "rgba(56, 139, 253, 0.24)");
-      leftGlow.addColorStop(0.55, "rgba(37, 99, 235, 0.07)");
-      leftGlow.addColorStop(1, "transparent");
-      ctx.fillStyle = leftGlow;
-      ctx.fillRect(0, 0, width, height);
-
-      const rightGlow = ctx.createRadialGradient(
-        width * (0.86 + p.smoothNx * 0.05),
-        height * (0.48 + p.smoothNy * 0.08),
-        0,
-        width * 0.86,
-        height * 0.48,
-        width * 0.36,
-      );
-      rightGlow.addColorStop(0, "rgba(56, 189, 248, 0.24)");
-      rightGlow.addColorStop(0.5, "rgba(59, 130, 246, 0.1)");
-      rightGlow.addColorStop(1, "transparent");
-      ctx.fillStyle = rightGlow;
-      ctx.fillRect(0, 0, width, height);
+      if (Math.abs(p.smoothNx) + Math.abs(p.smoothNy) > 0.005) {
+        drawBackdrop(ctx, p.smoothNx, p.smoothNy);
+      } else {
+        ctx.drawImage(backdrop, 0, 0, width, height);
+      }
 
       // Spacetime-warped quantum coordinate grid
       drawQuantumGrid(t, p);
@@ -455,6 +482,7 @@ export default function OrbitalBanner() {
     };
 
     const resizeObserver = new ResizeObserver(() => {
+      syncSize();
       if (prefersReducedMotion) drawFrame(0);
       else startLoop();
     });
@@ -482,6 +510,7 @@ export default function OrbitalBanner() {
     intersectionObserver.observe(canvas);
     document.addEventListener("visibilitychange", onVisibility);
 
+    syncSize();
     drawFrame(0);
 
     return () => {
@@ -490,10 +519,10 @@ export default function OrbitalBanner() {
       intersectionObserver.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, [prefersReducedMotion]);
+  }, [lightweight, prefersReducedMotion]);
 
   const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
-    if (prefersReducedMotion || !stripRef.current) return;
+    if (prefersReducedMotion || event.pointerType === "touch" || !stripRef.current) return;
     const rect = stripRef.current.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
 
@@ -561,8 +590,8 @@ export default function OrbitalBanner() {
           viewBox="0 0 180 220"
           className="h-full w-full overflow-visible"
           animate={
-            prefersReducedMotion
-              ? { rotate: 26 }
+            !animateRocket
+              ? { x: 0, y: 0, rotate: 26 }
               : {
                   y: [-7, 7, -7],
                   x: [0, 3, 0],
@@ -570,8 +599,8 @@ export default function OrbitalBanner() {
                 }
           }
           transition={
-            prefersReducedMotion
-              ? undefined
+            !animateRocket
+              ? { duration: 0 }
               : {
                   duration: 5.4,
                   repeat: Infinity,
@@ -601,16 +630,16 @@ export default function OrbitalBanner() {
           <motion.g
             style={{ originX: "90px", originY: "162px" }}
             animate={
-              prefersReducedMotion
-                ? undefined
+              !animateRocket
+                ? { scaleY: 1, opacity: 0.8 }
                 : {
                     scaleY: [0.88, 1.16, 0.88],
                     opacity: [0.65, 0.95, 0.65],
                   }
             }
             transition={
-              prefersReducedMotion
-                ? undefined
+              !animateRocket
+                ? { duration: 0 }
                 : {
                     duration: 1.6,
                     repeat: Infinity,
