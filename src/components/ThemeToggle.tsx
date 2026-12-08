@@ -1,6 +1,6 @@
 import { Lock, Moon, Sun } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { memo, useRef } from "react";
+import { memo } from "react";
 import { usePersona } from "../context/persona";
 
 const M3_EMPHASIZED = [0.2, 0, 0, 1] as const;
@@ -15,7 +15,6 @@ const defaultClassName =
 
 export default memo(function ThemeToggle({ className }: Props) {
   const { theme, toggleTheme, personaLocked } = usePersona();
-  const buttonRef = useRef<HTMLButtonElement>(null);
   const prefersReducedMotion = useReducedMotion();
 
   const isDark = theme === "dark";
@@ -23,9 +22,8 @@ export default memo(function ThemeToggle({ className }: Props) {
 
   return (
     <button
-      ref={buttonRef}
       type="button"
-      onClick={() => toggleTheme(buttonRef.current)}
+      onClick={toggleTheme}
       disabled={personaLocked}
       className={`${className ?? defaultClassName} ${personaLocked ? "cursor-not-allowed opacity-60" : ""}`}
       aria-label={

@@ -69,9 +69,8 @@ function pageHtml(template, { title, description, pathname, type = "website", bo
   html = replaceMeta(html, /<meta name="twitter:url"[^>]*>/, `<meta name="twitter:url" content="${url}" />`);
   if (publishedTime) html = replaceMeta(html, /<meta property="article:published_time"[^>]*>/, `<meta property="article:published_time" content="${publishedTime}" />`);
   html = html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, `<script type="application/ld+json">${JSON.stringify(schema)}</script>`);
-  // `hidden` keeps this SEO-only fallback out of the first paint so real visitors never see
-  // unstyled text before React mounts; crawlers still read it from the raw HTML.
-  return html.replace('<div id="root"></div>', `<div id="root"><div hidden>${body}</div></div>`);
+  const fallback = pathname === "/" ? body : `<div hidden>${body}</div>`;
+  return html.replace('<div id="root"></div>', `<div id="root">${fallback}</div>`);
 }
 
 async function getContent(directory) {
@@ -107,7 +106,7 @@ const personSchema = {
   ],
 };
 
-const homeBody = `<main><h1>Christine Mosqueda</h1><p>I'm Christine Mosqueda, known as Tine Mosqueda and Rocket Puncher, a Product Systems Analyst. Portfolio focused on user research, workflow design, system requirements, QA validation, and product delivery.</p><p>Find Christine Mosqueda on <a href="https://www.linkedin.com/in/christine-mosqueda-ba202b333/" rel="me">LinkedIn</a> and <a href="https://github.com/cmosqueda" rel="me">GitHub</a>.</p><h2>Featured work by Christine Mosqueda</h2><ul>${projects.map((project) => `<li><a href="/projects/${project.slug}">${escapeHtml(project.title)}</a>: ${escapeHtml(project.description)}</li>`).join("")}</ul><h2>Notes and articles by Christine Mosqueda</h2><ul>${blogs.map((blog) => `<li><a href="/blogs/${blog.slug}">${escapeHtml(blog.title)}</a>: ${escapeHtml(blog.summary)}</li>`).join("")}</ul></main>`;
+const homeBody = `<main class="portfolio-prerender"><h1>Christine Mosqueda</h1><p>I'm Christine Mosqueda, known as Tine Mosqueda and Rocket Puncher, a Product Systems Analyst. Portfolio focused on user research, workflow design, system requirements, QA validation, and product delivery.</p><p>Find Christine Mosqueda on <a href="https://www.linkedin.com/in/christine-mosqueda-ba202b333/" rel="me">LinkedIn</a> and <a href="https://github.com/cmosqueda" rel="me">GitHub</a>.</p><h2>Featured work by Christine Mosqueda</h2><ul>${projects.map((project) => `<li><a href="/projects/${project.slug}">${escapeHtml(project.title)}</a>: ${escapeHtml(project.description)}</li>`).join("")}</ul><h2>Notes and articles by Christine Mosqueda</h2><ul>${blogs.map((blog) => `<li><a href="/blogs/${blog.slug}">${escapeHtml(blog.title)}</a>: ${escapeHtml(blog.summary)}</li>`).join("")}</ul></main>`;
 await writeFile(path.join(dist, "index.html"), pageHtml(template, {
   title: "Christine Mosqueda | Product Systems Analyst Portfolio",
   description: "Christine Mosqueda, known as Tine Mosqueda and Rocket Puncher — Product Systems Analyst portfolio featuring user research, workflow design, system requirements, QA validation, and product delivery.",

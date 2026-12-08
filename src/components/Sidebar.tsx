@@ -9,7 +9,7 @@ export default memo(function Sidebar() {
   const { identity } = usePersona();
 
   return (
-    <aside className="github-sidebar relative z-10 hidden w-72 flex-col justify-between px-7 py-9 md:flex">
+    <aside className="github-sidebar z-10 flex-col justify-between gap-5 px-7 py-9">
       <div className="flex flex-col gap-6">
         <div className="orbital-avatar-stage">
           <div className="orbital-avatar-orbit" aria-hidden="true" />

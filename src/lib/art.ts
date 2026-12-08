@@ -52,10 +52,11 @@ export type ArtState =
   | { status: "error" }
   | { status: "ready"; data: ArtGallery };
 
-export function useArtGallery(): ArtState {
+export function useArtGallery(enabled = true): ArtState {
   const [state, setState] = useState<ArtState>({ status: "loading" });
 
   useEffect(() => {
+    if (!enabled) return;
     let live = true;
     loadArtGallery()
       .then((data) => live && setState({ status: "ready", data }))
@@ -63,7 +64,7 @@ export function useArtGallery(): ArtState {
     return () => {
       live = false;
     };
-  }, []);
+  }, [enabled]);
 
   return state;
 }

@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/favicon.png" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta
       name="description"
       content="Christine Mosqueda, known as Tine Mosqueda and Rocket Puncher — Product Systems Analyst portfolio featuring user research, workflow design, system requirements, QA validation, and product delivery."
@@ -43,6 +43,9 @@
         }
         document.documentElement.dataset.persona = persona;
         document.documentElement.dataset.theme = theme;
+        if (window.location.pathname !== "/" || persona === "rocket") {
+          document.documentElement.dataset.hideHomePreview = "";
+        }
         const themeColor = document.querySelector('meta[name="theme-color"]');
         if (themeColor) {
           themeColor.setAttribute("content", persona === "rocket" ? "#0c020a" : theme === "light" ? "#eef3f9" : "#03060c");

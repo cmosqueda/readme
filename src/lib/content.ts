@@ -1,7 +1,4 @@
-// content.ts
-// Build-time markdown loader. Drop a new .md file into src/content/{projects,blogs}
-// and it is picked up automatically — no code changes required.
-import matter from "gray-matter";
+import { blogs, experiences as experienceEntries, projects as projectEntries } from "virtual:portfolio-metadata";
 
 export interface ProjectData {
   id: string;
@@ -16,8 +13,6 @@ export interface ProjectData {
   details: { label: string; value: string }[];
   order: number;
   coverImage?: string;
-  draft: boolean;
-  content: string;
 }
 
 export interface BlogPost {
@@ -31,8 +26,6 @@ export interface BlogPost {
   tags: string[];
   order?: number;
   coverImage?: string;
-  draft: boolean;
-  content: string;
 }
 
 export interface ExperienceData {
@@ -44,37 +37,11 @@ export interface ExperienceData {
   location: string;
   order: number;
   highlights: string[];
-  draft: boolean;
   description: string;
-  content: string;
 }
 
-const projectFiles = import.meta.glob("/src/content/projects/*.md", {
-  eager: true,
-  query: "?raw",
-  import: "default",
-}) as Record<string, string>;
-
-const blogFiles = import.meta.glob("/src/content/blogs/*.md", {
-  eager: true,
-  query: "?raw",
-  import: "default",
-}) as Record<string, string>;
-
-const experienceFiles = import.meta.glob("/src/content/experiences/*.md", {
-  eager: true,
-  query: "?raw",
-  import: "default",
-}) as Record<string, string>;
-
-function slugFromPath(path: string) {
-  return path.split("/").pop()!.replace(/\.md$/, "");
-}
-
-const projects: ProjectData[] = Object.entries(projectFiles)
-  .map(([path, raw]) => {
-    const slug = slugFromPath(path);
-    const { data, content } = matter(raw);
+const projects: ProjectData[] = projectEntries
+  .map(({ slug, data }) => {
     return {
       slug,
       id: data.id ?? slug,
@@ -88,21 +55,16 @@ const projects: ProjectData[] = Object.entries(projectFiles)
       details: Array.isArray(data.details)
         ? data.details
             .filter(Boolean)
-            .map((d: Record<string, unknown>) => ({ label: String(d?.label ?? ""), value: String(d?.value ?? "") }))
+            .map((detail) => ({ label: String(detail?.label ?? ""), value: String(detail?.value ?? "") }))
         : [],
       order: data.order ?? 0,
       coverImage: data.coverImage,
-      draft: data.draft === true,
-      content,
     };
   })
-  .filter((project) => !project.draft)
   .sort((a, b) => a.order - b.order);
 
-const blogPosts: BlogPost[] = Object.entries(blogFiles)
-  .map(([path, raw]) => {
-    const slug = slugFromPath(path);
-    const { data, content } = matter(raw);
+const blogPosts: BlogPost[] = blogs
+  .map(({ slug, data }) => {
     return {
       slug,
       title: data.title ?? slug,
@@ -114,11 +76,8 @@ const blogPosts: BlogPost[] = Object.entries(blogFiles)
       tags: Array.isArray(data.tags) ? data.tags : [],
       order: typeof data.order === "number" && Number.isFinite(data.order) ? data.order : undefined,
       coverImage: data.coverImage,
-      draft: data.draft === true,
-      content,
     };
   })
-  .filter((post) => !post.draft)
   .sort((a, b) => {
     const aHas = typeof a.order === "number";
     const bHas = typeof b.order === "number";
@@ -163,10 +122,8 @@ export function getBlogPosition(slug: string | undefined) {
   };
 }
 
-const experiences: ExperienceData[] = Object.entries(experienceFiles)
-  .map(([path, raw]) => {
-    const slug = slugFromPath(path);
-    const { data, content } = matter(raw);
+const experiences: ExperienceData[] = experienceEntries
+  .map(({ slug, data, description }) => {
     return {
       slug,
       id: data.id ?? slug,
@@ -176,12 +133,9 @@ const experiences: ExperienceData[] = Object.entries(experienceFiles)
       location: data.location ?? "",
       order: Number(data.order) || 0,
       highlights: Array.isArray(data.highlights) ? data.highlights : [],
-      draft: data.draft === true,
-      description: content.trim(),
-      content: content.trim(),
+      description,
     };
   })
-  .filter((exp) => !exp.draft)
   .sort((a, b) => a.order - b.order);
 
 export function getAllExperiences(): ExperienceData[] {

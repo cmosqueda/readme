@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link, useSearchParams } from "react-router-dom";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { ArrowLeft, ArrowUp, ChevronLeft, ChevronRight, ExternalLink, FileText, X } from "lucide-react";
 import {
   artEmbedUrl,
@@ -12,13 +12,14 @@ import {
   useArtGallery,
   type ArtItem,
 } from "../lib/art";
-import { fadeInUp } from "../lib/motion";
+import { fadeInUp, scrollBehavior } from "../lib/motion";
 import { setPageSeo } from "../lib/seo";
 import ThemeToggle from "./ThemeToggle";
 
 const ALL = "all";
 
 export default function ArtGalleryPage() {
+  const reducedMotion = useReducedMotion();
   const state = useArtGallery();
   const [params, setParams] = useSearchParams();
   const [openIndex, setOpenIndex] = useState<number | null>(null);
@@ -65,7 +66,7 @@ export default function ArtGalleryPage() {
 
   return (
     <main className="app-shell github-detail relative min-h-screen w-full px-4 py-8 md:py-12">
-      <motion.div variants={fadeInUp} initial="hidden" animate="visible" className="mx-auto w-full max-w-6xl">
+      <motion.div variants={fadeInUp} initial={reducedMotion ? false : "hidden"} animate="visible" className="mx-auto w-full max-w-6xl">
         <div className="mb-6 flex items-center justify-between gap-4">
           <Link to="/#gallery" className="github-detail-back group inline-flex items-center gap-2">
             <ArrowLeft size={14} className="transition-transform group-hover:-translate-x-0.5" />
@@ -120,7 +121,7 @@ export default function ArtGalleryPage() {
       {/* FLOATING BACK TO TOP BUTTON */}
       <button
         type="button"
-        onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+        onClick={() => window.scrollTo({ top: 0, behavior: scrollBehavior() })}
         aria-label="Back to top"
         tabIndex={showTop ? 0 : -1}
         className={`github-back-to-top fixed bottom-6 right-6 z-[70] flex items-center gap-2 px-3.5 py-2 font-mono text-xs font-medium transition-all duration-300 ${showTop ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-3 opacity-0"}`}

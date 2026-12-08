@@ -8,8 +8,8 @@ export type PersonaContextValue = {
   identity: Persona;
   theme: Theme;
   personaLocked: boolean;
-  togglePersona: (anchor?: HTMLElement | null) => void;
-  toggleTheme: (anchor?: HTMLElement | null) => void;
+  togglePersona: () => void;
+  toggleTheme: () => void;
 };
 
 export const PersonaContext = createContext<PersonaContextValue | null>(null);

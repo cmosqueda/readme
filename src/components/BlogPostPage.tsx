@@ -1,8 +1,8 @@
 // BlogPostPage.tsx
-import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { useParams, Link } from "react-router-dom";
-import { motion } from "framer-motion";
-import { ArrowLeft, ArrowUp, BookOpen, Calendar, ChevronLeft, ChevronRight, Clock } from "lucide-react";
+import { useEffect, useMemo, type ReactNode } from "react";
+import { useLoaderData, useParams, Link } from "react-router-dom";
+import { motion, useReducedMotion } from "framer-motion";
+import { ArrowLeft, BookOpen, Calendar, ChevronLeft, ChevronRight, Clock } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import { getBlogBySlug, getBlogPosition } from "../lib/content";
 import { fadeInUp } from "../lib/motion";
@@ -11,6 +11,7 @@ import { usePersona } from "../context/persona";
 import IdentitySwitch from "./IdentitySwitch";
 import { MarkdownPre } from "./MermaidDiagram";
 import ThemeToggle from "./ThemeToggle";
+import ReadingProgress from "./ReadingProgress";
 
 const blogMarkdownComponents = {
   h1: ({ children }: { children?: ReactNode }) => <h1>{children}</h1>,
@@ -27,18 +28,14 @@ const blogMarkdownComponents = {
 };
 
 export default function BlogPostPage() {
+  const reducedMotion = useReducedMotion();
   const { slug } = useParams<{ slug: string }>();
-  const [readingProgress, setReadingProgress] = useState(0);
+  const body = useLoaderData<string | null>();
   const { identity } = usePersona();
 
   const blog = getBlogBySlug(slug);
 
   const { previousSlug, nextSlug } = useMemo(() => getBlogPosition(slug), [slug]);
-
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: "auto" });
-    setReadingProgress(0);
-  }, [slug]);
 
   useEffect(() => {
     if (!blog) {
@@ -59,34 +56,6 @@ export default function BlogPostPage() {
     });
   }, [blog]);
 
-  useEffect(() => {
-    const updateReadingProgress = () => {
-      const scrollTop = window.scrollY || document.documentElement.scrollTop;
-      const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight;
-
-      if (scrollableHeight <= 0) {
-        setReadingProgress(0);
-        return;
-      }
-
-      const progress = (scrollTop / scrollableHeight) * 100;
-      setReadingProgress(Math.min(100, Math.max(0, progress)));
-    };
-
-    updateReadingProgress();
-    window.addEventListener("scroll", updateReadingProgress, { passive: true });
-    window.addEventListener("resize", updateReadingProgress);
-
-    return () => {
-      window.removeEventListener("scroll", updateReadingProgress);
-      window.removeEventListener("resize", updateReadingProgress);
-    };
-  }, []);
-
-  const handleBackToStart = () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
-
   if (!blog) {
     return (
       <div className="app-shell flex min-h-screen w-full items-center justify-center font-mono text-xs github-muted">
@@ -102,25 +71,11 @@ export default function BlogPostPage() {
 
   return (
     <main className="app-shell github-detail relative min-h-screen w-full px-4 py-8 md:py-12">
-      {/* READING PROGRESS BAR */}
-      <div
-        className="orbital-progress-track fixed top-0 left-0 right-0 z-[80] h-1"
-        role="progressbar"
-        aria-label="Reading progress"
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={Math.round(readingProgress)}
-      >
-        <div
-          className="orbital-progress-fill h-full transition-[width] duration-150 ease-out"
-          style={{ width: `${readingProgress}%` }}
-        />
-      </div>
 
       <motion.div
         key={slug}
         variants={fadeInUp}
-        initial="hidden"
+        initial={reducedMotion ? false : "hidden"}
         animate="visible"
         className="mx-auto w-full max-w-4xl"
       >
@@ -184,7 +139,7 @@ export default function BlogPostPage() {
           </div>
           <div className="p-5 sm:p-8 md:p-10">
             <ReactMarkdown components={blogMarkdownComponents}>
-              {blog.content}
+              {body}
             </ReactMarkdown>
           </div>
         </article>
@@ -193,16 +148,7 @@ export default function BlogPostPage() {
         <BlogPagination previousSlug={previousSlug} nextSlug={nextSlug} />
       </motion.div>
 
-      {/* FLOATING BACK TO START BUTTON */}
-      <button
-        type="button"
-        onClick={handleBackToStart}
-        aria-label="Back to start"
-        className={`github-back-to-top fixed bottom-6 right-6 z-[70] flex items-center gap-2 px-3.5 py-2 font-mono text-xs font-medium transition-all duration-300 ${readingProgress > 8 ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-3 opacity-0"}`}
-      >
-        <ArrowUp size={14} />
-        <span className="hidden sm:inline">Back to top</span>
-      </button>
+      <ReadingProgress contentKey={blog.slug} showAfter={{ fraction: 0.08 }} buttonLabel="Back to start" />
     </main>
   );
 }

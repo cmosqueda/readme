@@ -1,8 +1,8 @@
-import { Link, useParams } from "react-router-dom";
+import { Link, useLoaderData, useParams } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
-import { ArrowLeft, ArrowUp, BookOpen, ChevronLeft, ChevronRight, ShieldCheck } from "lucide-react";
-import { motion } from "framer-motion";
-import { useEffect, useMemo, useState } from "react";
+import { ArrowLeft, BookOpen, ChevronLeft, ChevronRight, ShieldCheck } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
+import { useEffect, useMemo } from "react";
 import type { ReactNode } from "react";
 import { getProjectBySlug, getProjectPosition } from "../lib/content";
 import { fadeInUp } from "../lib/motion";
@@ -11,41 +11,19 @@ import { usePersona } from "../context/persona";
 import IdentitySwitch from "./IdentitySwitch";
 import { MarkdownPre } from "./MermaidDiagram";
 import ThemeToggle from "./ThemeToggle";
+import ReadingProgress from "./ReadingProgress";
 
 export default function ProjectPage() {
+  const reducedMotion = useReducedMotion();
   const { slug } = useParams<{ slug: string }>();
-  const [showBackToTop, setShowBackToTop] = useState(false);
   const { identity } = usePersona();
-  const [readingProgress, setReadingProgress] = useState(0);
+  const body = useLoaderData<string | null>();
   const project = getProjectBySlug(slug);
   const { previousSlug, nextSlug } = useMemo(() => getProjectPosition(slug), [slug]);
 
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: "auto" });
-    setShowBackToTop(false);
-    setReadingProgress(0);
-  }, [slug]);
-
-  useEffect(() => {
     if (project) setPageSeo({ title: `${project.title} Case Study | Christine Mosqueda`, description: project.description, path: `/projects/${project.slug}`, type: "article" });
   }, [project]);
-
-  useEffect(() => {
-    const updateReadingProgress = () => {
-      const scrollTop = window.scrollY || document.documentElement.scrollTop;
-      const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight;
-      const progress = scrollableHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / scrollableHeight) * 100)) : 0;
-      setReadingProgress(progress);
-      setShowBackToTop(scrollTop > 240);
-    };
-    updateReadingProgress();
-    window.addEventListener("scroll", updateReadingProgress, { passive: true });
-    window.addEventListener("resize", updateReadingProgress);
-    return () => {
-      window.removeEventListener("scroll", updateReadingProgress);
-      window.removeEventListener("resize", updateReadingProgress);
-    };
-  }, []);
 
   if (!project) return <main className="app-shell flex min-h-screen items-center justify-center p-8"><Link to="/" className="github-link">Return to portfolio</Link></main>;
 
@@ -53,20 +31,7 @@ export default function ProjectPage() {
 
   return (
     <main className="app-shell github-detail relative min-h-screen px-4 py-8 md:py-12">
-      <div
-        className="orbital-progress-track fixed left-0 right-0 top-0 z-[80] h-1"
-        role="progressbar"
-        aria-label="Reading progress"
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={Math.round(readingProgress)}
-      >
-        <div
-          className="orbital-progress-fill h-full transition-[width] duration-150 ease-out"
-          style={{ width: `${readingProgress}%` }}
-        />
-      </div>
-      <motion.div key={slug} variants={fadeInUp} initial="hidden" animate="visible" className="mx-auto w-full max-w-6xl">
+      <motion.div key={slug} variants={fadeInUp} initial={reducedMotion ? false : "hidden"} animate="visible" className="mx-auto w-full max-w-6xl">
         <div className="mb-6 flex items-center justify-between gap-4">
           <Link to="/#projects" className="github-detail-back group inline-flex items-center gap-2">
             <ArrowLeft size={15} className="transition-transform group-hover:-translate-x-0.5" /> Back to projects
@@ -91,7 +56,7 @@ export default function ProjectPage() {
         <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_270px]">
           <article className="github-markdown github-file-content">
             <div className="github-file-bar"><span>▤</span><span>CASE_STUDY.md</span></div>
-            <div className="p-5 md:p-8"><ReactMarkdown components={markdownComponents}>{project.content}</ReactMarkdown></div>
+            <div className="p-5 md:p-8"><ReactMarkdown components={markdownComponents}>{body}</ReactMarkdown></div>
           </article>
           <aside className="space-y-4">
             <div className="github-detail-aside">
@@ -99,6 +64,14 @@ export default function ProjectPage() {
               <p className="github-muted mt-3 text-sm leading-relaxed">{project.role}</p>
               <div className="mt-4 flex items-center gap-2 font-mono text-xs github-link"><ShieldCheck size={15} /> Product role</div>
             </div>
+            {!!project.workflow.length && (
+              <div className="github-detail-aside">
+                <h2>Workflow</h2>
+                <ul className="mt-3 flex flex-wrap gap-2">
+                  {project.workflow.map((step) => <li className="github-topic" key={step}>{step}</li>)}
+                </ul>
+              </div>
+            )}
             <div className="github-detail-aside">
               <h2>Project details</h2>
               <dl className="mt-4 space-y-4">
@@ -114,15 +87,7 @@ export default function ProjectPage() {
         </div>
         <ProjectPagination previousSlug={previousSlug} nextSlug={nextSlug} />
       </motion.div>
-      <button
-        type="button"
-        onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-        aria-label="Back to top"
-        className={`github-back-to-top fixed bottom-6 right-6 z-[70] flex items-center gap-2 px-3.5 py-2 font-mono text-xs font-medium transition-all duration-300 ${showBackToTop ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-3 opacity-0"}`}
-      >
-        <ArrowUp size={14} />
-        <span className="hidden sm:inline">Back to top</span>
-      </button>
+      <ReadingProgress contentKey={project.slug} showAfter={{ pixels: 240 }} />
     </main>
   );
 }

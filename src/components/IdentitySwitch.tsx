@@ -20,7 +20,7 @@ const IdentitySwitch = forwardRef<HTMLButtonElement, Props>(function IdentitySwi
     <button
       ref={ref}
       type="button"
-      onClick={(event) => togglePersona(event.currentTarget)}
+      onClick={togglePersona}
       className={`identity-switch ${className}`}
       aria-label={`Switch identity: currently ${identity.name}. Show ${otherName}.`}
       title={`Switch to ${otherName}`}
@@ -28,9 +28,9 @@ const IdentitySwitch = forwardRef<HTMLButtonElement, Props>(function IdentitySwi
       <AnimatePresence initial={false} mode="wait">
         <motion.span
           key={persona}
-          initial={{ opacity: 0, y: 5, filter: "blur(3px)" }}
-          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-          exit={{ opacity: 0, y: -5, filter: "blur(3px)" }}
+          initial={{ opacity: 0, y: 4 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -4 }}
           transition={{ duration: prefersReducedMotion ? 0 : 0.18 }}
         >
           {identity.name}
