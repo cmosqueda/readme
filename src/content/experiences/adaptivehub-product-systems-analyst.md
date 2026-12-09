@@ -1,7 +1,7 @@
 ---
 company: "AdaptiveHub"
 role: "Product Systems Analyst (AI Automation & Documentation)"
-period: "July 2026 — Present"
+period: "July 2026 — Nov 2026"
 location: "Cagayan de Oro, PH"
 order: 1
 highlights:
