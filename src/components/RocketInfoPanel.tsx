@@ -1,18 +1,12 @@
-import type { CSSProperties } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, X } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { contactLinks } from "../data/contact";
 import { personas, summaryTags } from "../data/identity";
 import { profile, specCards } from "../data/profile";
 import { workflowPrinciples } from "../data/workflowApproach";
-import { stations, type StationId } from "../game/world";
+import type { StationId } from "../game/world";
 import { getAllBlogPosts, getAllExperiences, getAllProjects } from "../lib/content";
 import { artStill, categoryLabel, useArtGallery } from "../lib/art";
-
-type Props = {
-  stationId: StationId;
-  onClose: () => void;
-};
 
 function GalleryPanel() {
   const state = useArtGallery();
@@ -39,7 +33,7 @@ function GalleryPanel() {
   );
 }
 
-function PanelBody({ stationId }: { stationId: StationId }) {
+export function RocketStationContent({ stationId }: { stationId: StationId }) {
   if (stationId === "gallery") return <GalleryPanel />;
 
   if (stationId === "about") {
@@ -193,43 +187,6 @@ function PanelBody({ stationId }: { stationId: StationId }) {
           <Link className="rp-link" to={`/blogs/${post.slug}`}>READ LOG ENTRY →</Link>
         </article>
       ))}
-    </div>
-  );
-}
-
-export default function RocketInfoPanel({ stationId, onClose }: Props) {
-  const station = stations.find((item) => item.id === stationId);
-  const panelStyle = {
-    "--rp-station-accent": station?.color ?? "#fb923c",
-  } as CSSProperties;
-
-  return (
-    <div className="rp-panel-backdrop" onPointerDown={onClose}>
-      <section
-        className="rp-panel"
-        style={panelStyle}
-        role="dialog"
-        aria-modal="true"
-        aria-label={station?.label ?? "Mission data"}
-        onPointerDown={(event) => event.stopPropagation()}
-      >
-        <header className="rp-panel-head">
-          <div>
-            <span className="rp-panel-kicker">
-              DECK 0{station?.deck ?? 2} / {stationId.toUpperCase()}
-            </span>
-            <h3>{station?.label}</h3>
-            <p>{station?.hint}</p>
-          </div>
-          <button type="button" className="rp-close" onClick={onClose} aria-label="Close info panel">
-            <X size={18} />
-          </button>
-        </header>
-        <div className="rp-panel-body">
-          <PanelBody stationId={stationId} />
-        </div>
-        <footer className="rp-panel-footer">ESC OR TAP OUTSIDE TO CLOSE</footer>
-      </section>
     </div>
   );
 }

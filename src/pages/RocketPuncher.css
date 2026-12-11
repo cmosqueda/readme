@@ -1,0 +1,141 @@
+.flight-deck {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  background: #050e20;
+  color: var(--rp-text);
+  color-scheme: dark;
+  overflow: hidden;
+}
+.flight-deck-top,
+.flight-deck-hud {
+  padding-inline: max(.7rem, env(safe-area-inset-left)) max(.7rem, env(safe-area-inset-right));
+}
+.flight-deck-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  padding-top: env(safe-area-inset-top);
+  min-height: 2.6rem;
+  background: #08152a;
+  border-bottom: 1px solid #294870;
+}
+.flight-deck-top a {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  min-height: 2.65rem;
+  color: #a7d8ff;
+  font-size: .78rem;
+}
+.flight-deck-top a:hover { text-decoration: underline; text-underline-offset: .2em; }
+.flight-deck h1,
+.flight-deck-dialog h2 { font-family: var(--font-pixel); font-weight: 700; }
+.flight-deck h1 { font-size: clamp(.8rem, 3vw, 1.17rem); }
+.flight-deck-main,
+.flight-deck-frame {
+  min-height: 0;
+  display: grid;
+}
+.flight-deck-frame { grid-template-rows: auto minmax(0, 1fr); }
+.flight-deck-hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .3rem .65rem;
+  padding-block: .35rem;
+  border-bottom: 1px solid #3966a1;
+  background: linear-gradient(90deg, #10284c, #0b1933 65%);
+}
+.flight-deck-hud strong { color: #badaff; font: 700 clamp(.72rem, 2vw, .95rem) var(--font-pixel); }
+.flight-deck-hud-actions { display: flex; align-items: center; gap: .4rem; }
+.flight-deck-objective { color: #a8beda; font-size: .76rem; line-height: 1.3; }
+.flight-deck-logs { color: #8de4ff; white-space: nowrap; font: 600 .72rem var(--font-mono); }
+.flight-deck-scene { position: relative; min-height: 0; overflow: hidden; }
+.flight-deck-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  background: var(--rp-void);
+  cursor: crosshair;
+  touch-action: none;
+}
+.flight-deck-crt {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at center, #79baff0f 0%, transparent 52%, #020714a8 100%),
+    repeating-linear-gradient(180deg, transparent 0 2px, #01051042 2px 3px, transparent 3px 4px);
+  box-shadow: inset 0 0 3rem #02071380;
+}
+.flight-deck :is(a,button):focus-visible { outline: 2px solid #9ee0ff; outline-offset: 2px; }
+.flight-deck-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .3rem;
+  min-width: 2.35rem;
+  min-height: 2.35rem;
+  padding: .25rem .5rem;
+  border: 1px solid #496fa4;
+  border-top-color: #79a7d7;
+  border-bottom-width: 2px;
+  border-radius: .24rem;
+  color: var(--rp-text);
+  background: #152b4c;
+  font: 600 .76rem var(--font-mono);
+  transition: background-color .16s ease, border-color .16s ease, transform .16s ease;
+}
+.flight-deck-button:active { transform: translateY(2px); }
+.flight-deck-button:hover { border-color: #86d9ff; background: #213d66; }
+.flight-deck-touch-actions {
+  position: absolute;
+  right: max(.8rem, env(safe-area-inset-right));
+  bottom: max(.8rem, env(safe-area-inset-bottom));
+  z-index: 2;
+  display: flex;
+  gap: .4rem;
+  opacity: 0;
+  pointer-events: none;
+}
+.flight-deck-touch-actions:focus-within { opacity: 1; pointer-events: auto; }
+@media (pointer: coarse) {
+  .flight-deck-touch-actions { opacity: 1; pointer-events: auto; }
+  .flight-deck-touch-actions .flight-deck-button { min-height: 2.75rem; }
+}
+.flight-deck-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(calc(100% - 2rem), 45rem);
+  max-height: calc(100% - 2rem);
+  overflow: auto;
+  background: var(--rp-panel);
+  border: 2px solid var(--rp-steel);
+  border-top-color: var(--rp-station-accent);
+  border-radius: .4rem;
+  color: var(--rp-text);
+  padding: clamp(.85rem, 3vw, 1.6rem);
+  transition: opacity .22s ease, transform .22s cubic-bezier(.16, 1, .3, 1);
+}
+.flight-deck-dialog::backdrop {
+  background: #050811dd;
+  transition: background-color .22s ease;
+}
+@starting-style {
+  .flight-deck-dialog[open] { opacity: 0; transform: translateY(.6rem) scale(.985); }
+  .flight-deck-dialog[open]::backdrop { background: transparent; }
+}
+.flight-deck-dialog header { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: .75rem; }
+.flight-deck-dialog h2 { font-size: clamp(1.15rem, 4vw, 1.6rem); }
+@media (prefers-reduced-motion: reduce) {
+  .flight-deck-button,
+  .flight-deck-dialog,
+  .flight-deck-dialog::backdrop { transition: none; }
+}

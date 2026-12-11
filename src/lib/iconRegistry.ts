@@ -11,8 +11,8 @@ import {
   Network,
   Search,
   Mail,
-  Globe,
   Github,
+  Linkedin,
   type LucideIcon,
 } from "lucide-react";
 
@@ -26,7 +26,7 @@ export const iconRegistry = {
   network: Network,
   search: Search,
   email: Mail,
-  linkedin: Globe,
+  linkedin: Linkedin,
   github: Github,
 } satisfies Record<string, LucideIcon>;
 

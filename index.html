@@ -7,17 +7,23 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta
       name="description"
-      content="Christine Mosqueda, known as Tine Mosqueda and Rocket Puncher — Product Systems Analyst portfolio featuring user research, workflow design, system requirements, QA validation, and product delivery."
+      content="Christine Mosqueda, known as Tine Mosqueda and Rocket Puncher — System Analyst portfolio featuring user research, workflow design, system requirements, QA validation, and product delivery."
     />
     <meta name="author" content="Christine Mosqueda" />
     <meta name="creator" content="Christine Mosqueda" />
     <meta name="publisher" content="Christine Mosqueda" />
     <meta
       name="keywords"
-      content="Christine Mosqueda, Tine Mosqueda, Rocket Puncher, Product Systems Analyst, user research, workflow design, system requirements, QA validation, product delivery, cmosqueda"
+      content="Christine Mosqueda, Tine Mosqueda, Rocket Puncher, System Analyst, user research, workflow design, system requirements, QA validation, product delivery, cmosqueda"
     />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
     <meta name="theme-color" content="#03060c" />
+    <style>
+      :root[data-hide-home-preview] .portfolio-prerender { display: none; }
+      :root[data-persona="christine"][data-theme="dark"] { background-color: #03060c; }
+      :root[data-persona="christine"][data-theme="light"] { background-color: #eef3f9; }
+      :root[data-persona="rocket"] { background-color: #080f1a; }
+    </style>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -26,29 +32,22 @@
     />
     <script>
       (() => {
-        let persona = "christine";
+        const inGame = window.location.pathname.toLowerCase().split("/")[1] === "rocket-puncher";
         let theme = "dark";
         try {
-          const fromUrl = new URLSearchParams(window.location.search).get("persona");
-          const savedPersona = localStorage.getItem("portfolio-persona");
-          if (fromUrl === "rocket" || fromUrl === "rocket-puncher") persona = "rocket";
-          else if (fromUrl === "christine") persona = "christine";
-          else if (savedPersona === "rocket") persona = "rocket";
           const savedTheme = localStorage.getItem("portfolio-theme");
-          theme = persona === "rocket"
+          theme = inGame
             ? "dark"
             : savedTheme === "light" || savedTheme === "dark" ? savedTheme : "dark";
         } catch {
           theme = "dark";
         }
-        document.documentElement.dataset.persona = persona;
+        document.documentElement.dataset.persona = inGame ? "rocket" : "christine";
         document.documentElement.dataset.theme = theme;
-        if (window.location.pathname !== "/" || persona === "rocket") {
-          document.documentElement.dataset.hideHomePreview = "";
-        }
+        document.documentElement.dataset.hideHomePreview = "";
         const themeColor = document.querySelector('meta[name="theme-color"]');
         if (themeColor) {
-          themeColor.setAttribute("content", persona === "rocket" ? "#0c020a" : theme === "light" ? "#eef3f9" : "#03060c");
+          themeColor.setAttribute("content", inGame ? "#080f1a" : theme === "light" ? "#eef3f9" : "#03060c");
         }
       })();
     </script>
@@ -57,29 +56,29 @@
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Christine Mosqueda" />
     <meta property="og:locale" content="en_US" />
-    <meta property="og:title" content="Christine Mosqueda | Product Systems Analyst Portfolio" />
+    <meta property="og:title" content="Christine Mosqueda | System Analyst Portfolio" />
     <meta
       property="og:description"
-      content="Christine Mosqueda, known as Tine Mosqueda and Rocket Puncher — Product Systems Analyst. Research, workflow design, system requirements, QA validation, and product delivery."
+      content="Christine Mosqueda, known as Tine Mosqueda and Rocket Puncher — System Analyst. Research, workflow design, system requirements, QA validation, and product delivery."
     />
     <meta property="og:url" content="https://cmosqueda.vercel.app/" />
     <meta property="og:image" content="https://cmosqueda.vercel.app/og-image.png" />
     <meta property="og:image:width" content="1730" />
     <meta property="og:image:height" content="909" />
-    <meta property="og:image:alt" content="Christine Mosqueda, Product Systems Analyst" />
+    <meta property="og:image:alt" content="Christine Mosqueda, System Analyst" />
 
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Christine Mosqueda | Product Systems Analyst Portfolio" />
+    <meta name="twitter:title" content="Christine Mosqueda | System Analyst Portfolio" />
     <meta
       name="twitter:description"
-      content="Christine Mosqueda, known as Tine Mosqueda and Rocket Puncher — Product Systems Analyst. Research, workflow design, system requirements, QA validation, and product delivery."
+      content="Christine Mosqueda, known as Tine Mosqueda and Rocket Puncher — System Analyst. Research, workflow design, system requirements, QA validation, and product delivery."
     />
     <meta name="twitter:image" content="https://cmosqueda.vercel.app/og-image.png" />
-    <meta name="twitter:image:alt" content="Christine Mosqueda, Product Systems Analyst" />
+    <meta name="twitter:image:alt" content="Christine Mosqueda, System Analyst" />
 
     <meta name="google-site-verification" content="QbI7vuh-ObKmkkY4kjM714mLfzzXMXVf4gHYoHBJe1I" />
 
-    <title>Christine Mosqueda | Product Systems Analyst Portfolio</title>
+    <title>Christine Mosqueda | System Analyst Portfolio</title>
 
     <script type="application/ld+json">
       {
@@ -92,8 +91,8 @@
             "alternateName": ["Tine Mosqueda", "Rocket Puncher", "Christine Reisa Mosqueda", "cmosqueda"],
             "url": "https://cmosqueda.vercel.app/",
             "image": "https://cmosqueda.vercel.app/og-image.png",
-            "jobTitle": "Product Systems Analyst",
-            "description": "Christine Mosqueda, known as Tine Mosqueda and Rocket Puncher, is a Product Systems Analyst specializing in user research, workflow design, system requirements, QA validation, and product delivery.",
+            "jobTitle": "System Analyst",
+            "description": "Christine Mosqueda, known as Tine Mosqueda and Rocket Puncher, is a System Analyst specializing in user research, workflow design, system requirements, QA validation, and product delivery.",
             "sameAs": [
               "https://www.linkedin.com/in/christine-mosqueda-ba202b333/",
               "https://github.com/cmosqueda"
@@ -111,7 +110,7 @@
             "@type": "WebSite",
             "@id": "https://cmosqueda.vercel.app/#website",
             "url": "https://cmosqueda.vercel.app/",
-            "name": "Christine Mosqueda | Product Systems Analyst Portfolio",
+            "name": "Christine Mosqueda | System Analyst Portfolio",
             "author": { "@id": "https://cmosqueda.vercel.app/#person" },
             "publisher": { "@id": "https://cmosqueda.vercel.app/#person" }
           },
@@ -119,7 +118,7 @@
             "@type": "ProfilePage",
             "@id": "https://cmosqueda.vercel.app/#profile",
             "url": "https://cmosqueda.vercel.app/",
-            "name": "Christine Mosqueda | Product Systems Analyst Portfolio",
+            "name": "Christine Mosqueda | System Analyst Portfolio",
             "about": { "@id": "https://cmosqueda.vercel.app/#person" },
             "mainEntity": { "@id": "https://cmosqueda.vercel.app/#person" }
           }

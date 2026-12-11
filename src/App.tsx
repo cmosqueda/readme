@@ -1,4 +1,4 @@
-import { createBrowserRouter, Outlet, RouterProvider } from "react-router-dom";
+import { createBrowserRouter, Outlet, redirect, RouterProvider } from "react-router-dom";
 import { MotionConfig } from "framer-motion";
 import Home from "./pages/Home";
 import loadBody from "virtual:portfolio-body-loaders";
@@ -22,7 +22,16 @@ const router = createBrowserRouter([
       </PersonaProvider>
     ),
     children: [
-      { path: "/", element: <Home /> },
+      {
+        path: "/",
+        element: <Home />,
+        loader: ({ request }) => {
+          const persona = new URL(request.url).searchParams.get("persona");
+          return persona === "rocket" || persona === "rocket-puncher" ? redirect("/rocket-puncher") : null;
+        },
+      },
+      { path: "/rocket-puncher", lazy: async () => ({ Component: (await import("./pages/RocketPuncher")).default }) },
+      { path: "/rocket-puncher/ship", loader: () => redirect("/rocket-puncher") },
       {
         path: "/blogs/:slug",
         loader: ({ params }) => readBody("blogs", params.slug),

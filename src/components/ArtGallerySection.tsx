@@ -1,185 +1,241 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AnimatePresence, motion, useInView, useReducedMotion } from "framer-motion";
-import { ArrowRight, ChevronLeft, ChevronRight, FileText, Palette, Pause, Play } from "lucide-react";
-import { Link } from "react-router-dom";
-import { artStill, categoryLabel, shuffleIndexes, useArtGallery, type ArtItem } from "../lib/art";
-import { fadeInUp } from "../lib/motion";
-
-const INTERVAL_MS = 5000;
-const UPCOMING = 4;
-const PREVIEW_SIZES = "(max-width: 720px) calc(100vw - 3rem), (max-width: 1071px) calc(100vw - 17rem), (max-width: 1151px) 50rem, (max-width: 1360px) calc(100vw - 35rem), 50rem";
-const PREVIEW_WIDTHS = [480, 800, 1200, 1600];
-
-function previewSources(item: ArtItem) {
-  return PREVIEW_WIDTHS.map((width) => `${artStill(item, width)} ${width}w`).join(", ");
-}
-
-type Queue = { order: number[]; pos: number };
+import { useEffect, useId, useRef, useState } from "react";
+import { animate, motion, useMotionValue, useReducedMotion, useTransform, type AnimationPlaybackControls, type PanInfo } from "framer-motion";
+import { ArrowUpRight, Image, ImageOff, RotateCw } from "lucide-react";
+import { createSearchParams, Link } from "react-router-dom";
+import { artStill, categoryLabel, useArtGallery, type ArtItem } from "../lib/art";
 
 export default function ArtGallerySection() {
   const sectionRef = useRef<HTMLElement>(null);
-  const stageRef = useRef<HTMLDivElement>(null);
-  const isNear = useInView(sectionRef, { margin: "240px 0px", once: true });
-  const isVisible = useInView(stageRef, { amount: 0.15 });
-  const state = useArtGallery(isNear);
-  const items = useMemo<ArtItem[]>(() => (state.status === "ready" ? state.data.items : []), [state]);
-  const reduceMotion = useReducedMotion();
-
-  const [queue, setQueue] = useState<Queue>({ order: [], pos: 0 });
-  const [hovering, setHovering] = useState(false);
-  const [userPaused, setUserPaused] = useState(false);
-  const [documentVisible, setDocumentVisible] = useState(() => !document.hidden);
+  const [near, setNear] = useState(false);
+  const gallery = useArtGallery(near);
 
   useEffect(() => {
-    const onVisibilityChange = () => setDocumentVisible(!document.hidden);
-    document.addEventListener("visibilitychange", onVisibilityChange);
-    return () => document.removeEventListener("visibilitychange", onVisibilityChange);
+    const section = sectionRef.current;
+    if (!section) return;
+    if (typeof IntersectionObserver === "undefined") { setNear(true); return; }
+
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      setNear(true);
+      observer.disconnect();
+    }, { rootMargin: "240px" });
+    observer.observe(section);
+    return () => observer.disconnect();
   }, []);
-
-  useEffect(() => {
-    if (items.length) setQueue({ order: shuffleIndexes(items.length), pos: 0 });
-  }, [items]);
-
-  const step = useCallback((delta: 1 | -1) => {
-    setQueue((current) => {
-      const length = current.order.length;
-      if (length < 2) return current;
-      const next = current.pos + delta;
-      if (next >= length) return { order: shuffleIndexes(length, current.order[length - 1]), pos: 0 };
-      if (next < 0) return { ...current, pos: length - 1 };
-      return { ...current, pos: next };
-    });
-  }, []);
-
-  const autoplay = isVisible && documentVisible && !hovering && !userPaused && !reduceMotion && queue.order.length > 1;
-
-  useEffect(() => {
-    if (!autoplay) return;
-    const timer = window.setTimeout(() => step(1), INTERVAL_MS);
-    return () => window.clearTimeout(timer);
-  }, [autoplay, queue, step]);
-
-  const current = items[queue.order[queue.pos]];
-  const upcoming = queue.order.slice(queue.pos + 1, queue.pos + 1 + UPCOMING).map((index) => ({ index, item: items[index] }));
-  const nextItem = items[queue.order[queue.pos + 1]];
-
-  useEffect(() => {
-    if (!autoplay || !nextItem) return;
-    const image = new Image();
-    image.referrerPolicy = "no-referrer";
-    image.sizes = PREVIEW_SIZES;
-    image.srcset = previewSources(nextItem);
-    image.src = artStill(nextItem, 800);
-  }, [autoplay, nextItem]);
 
   return (
-    <section ref={sectionRef} className="w-full">
-      <div className="mx-auto w-full max-w-5xl">
-        <div className="github-section-heading">
-          <div className="github-section-icon"><Palette size={18} /></div>
-          <div>
-            <h2>Art gallery</h2>
-            <p>Branding, layouts, illustrations, and motion pieces from outside the codebase.</p>
-          </div>
-          <span className="orbital-section-tag">04 // ART_GALLERY</span>
+    <section ref={sectionRef} className="editorial-section gallery-showcase" id="gallery" tabIndex={-1} aria-labelledby="gallery-heading">
+      <header className="gallery-showcase-header">
+        <div>
+          <h2 id="gallery-heading">Art gallery</h2>
+          <p>Branding, editorial layouts, illustration, and motion.</p>
         </div>
-
-        <div ref={stageRef}>
-          {state.status === "loading" && (
-            <div className="art-showcase">
-              <div className={isNear ? "art-stage art-skeleton" : "art-stage"} aria-busy={isNear || undefined} aria-label={isNear ? "Loading gallery" : undefined} />
-            </div>
-          )}
-
-          {state.status === "error" && (
-            <div className="art-note">The gallery couldn't be loaded right now. Please try again in a moment.</div>
-          )}
-
-          {state.status === "ready" && items.length === 0 && <div className="art-note">New works are on the way.</div>}
-
-          {current && (
-            <motion.div
-              className="art-showcase"
-              variants={fadeInUp}
-              initial={reduceMotion ? false : "hidden"}
-              whileInView="visible"
-              viewport={{ once: true, amount: 0.15 }}
-            >
-              <div
-                className="art-stage"
-                onMouseEnter={() => setHovering(true)}
-                onMouseLeave={() => setHovering(false)}
-                onFocus={() => setHovering(true)}
-                onBlur={() => setHovering(false)}
-              >
-                <AnimatePresence initial={false}>
-                  <motion.img
-                    key={current.id}
-                    sizes={PREVIEW_SIZES}
-                    srcSet={previewSources(current)}
-                    src={artStill(current, 800)}
-                    decoding="async"
-                    alt={current.title}
-                    className="art-stage-img"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: reduceMotion ? 0 : 0.32, ease: "easeOut" }}
-                    referrerPolicy="no-referrer"
-                    draggable={false}
-                  />
-                </AnimatePresence>
-
-                {current.kind === "pdf" && <span className="art-kind"><FileText size={12} /> PDF</span>}
-                {current.kind === "gif" && <span className="art-kind">GIF</span>}
-
-                <div className="art-caption">
-                  <div className="min-w-0">
-                    <span className="github-badge">{categoryLabel(current.category)}</span>
-                    <p className="art-caption-title">{current.title}</p>
-                  </div>
-                  <div className="art-controls">
-                    <span className="art-counter">{String(queue.pos + 1).padStart(2, "0")}/{String(items.length).padStart(2, "0")}</span>
-                    <button type="button" aria-label="Previous artwork" onClick={() => step(-1)}><ChevronLeft size={16} /></button>
-                    {!reduceMotion && (
-                      <button
-                        type="button"
-                        aria-label={userPaused ? "Resume slideshow" : "Pause slideshow"}
-                        onClick={() => setUserPaused((paused) => !paused)}
-                      >
-                        {userPaused ? <Play size={14} /> : <Pause size={14} />}
-                      </button>
-                    )}
-                    <button type="button" aria-label="Next artwork" onClick={() => step(1)}><ChevronRight size={16} /></button>
-                  </div>
-                </div>
-
-                {autoplay && <span key={`${queue.pos}-${current.id}`} className="art-progress" style={{ animationDuration: `${INTERVAL_MS}ms` }} />}
-              </div>
-
-              <div className="art-side">
-                <p className="art-side-label">Up next</p>
-                <div className="art-upnext">
-                  {upcoming.map(({ index, item }) => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      className="art-thumb"
-                      aria-label={`Show ${item.title}`}
-                      onClick={() => setQueue((currentQueue) => ({ ...currentQueue, pos: currentQueue.order.indexOf(index) }))}
-                    >
-                      <img src={artStill(item, 240)} alt="" loading="lazy" referrerPolicy="no-referrer" />
-                    </button>
-                  ))}
-                </div>
-                <Link to="/art-gallery" className="art-more">
-                  View more <ArrowRight size={15} />
-                </Link>
-              </div>
-            </motion.div>
-          )}
+        <Link className="gallery-showcase-all" to="/art-gallery">
+          View all artwork <ArrowUpRight size={16} aria-hidden="true" />
+        </Link>
+      </header>
+      {gallery.status === "loading" ? (
+        <div className="gallery-deck">
+          <div className="gallery-deck-stage"><div className="gallery-preview-media" aria-hidden="true"><Image size={24} /></div></div>
+          {near && <p className="sr-only" role="status">Loading artwork</p>}
         </div>
-      </div>
+      ) : gallery.status === "ready" && gallery.data.items.length ? (
+        <ArtworkDeck items={gallery.data.items} />
+      ) : (
+        <p className="gallery-showcase-note" role="status">
+          {gallery.status === "error" ? "Artwork previews are temporarily unavailable." : "The gallery is empty for now."}
+        </p>
+      )}
     </section>
+  );
+}
+
+function ArtworkDeck({ items }: { items: ArtItem[] }) {
+  const [index, setIndex] = useState(0);
+  const [direction, setDirection] = useState(1);
+  const stage = useRef<HTMLDivElement>(null);
+  const instructionsId = useId();
+  const item = items[index];
+  const canBrowse = items.length > 1;
+
+  function step(delta: number) {
+    if (!canBrowse) return;
+    if (stage.current?.contains(document.activeElement)) stage.current.focus({ preventScroll: true });
+    setDirection(delta);
+    setIndex((current) => (current + delta + items.length) % items.length);
+  }
+
+  return (
+    <div className="gallery-deck">
+      <div
+        ref={stage}
+        className="gallery-deck-stage"
+        role="group"
+        aria-label="Artwork cards"
+        aria-describedby={canBrowse ? instructionsId : undefined}
+        tabIndex={canBrowse ? 0 : undefined}
+        onKeyDown={(event) => {
+          if (!canBrowse || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+          if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+            event.preventDefault();
+            if (!event.repeat) step(event.key === "ArrowRight" ? 1 : -1);
+          }
+        }}
+      >
+        <ArtworkCard key={item.id} item={item} direction={direction} canBrowse={canBrowse} onBrowse={step} />
+      </div>
+      {canBrowse && <p id={instructionsId} className="sr-only">Use the left and right arrow keys to browse the artwork.</p>}
+      <p className="gallery-deck-counter" aria-live="polite" aria-atomic="true">
+        {index + 1} of {items.length}<span className="sr-only">, {item.title}</span>
+      </p>
+    </div>
+  );
+}
+
+function ArtworkCard({ item, direction, canBrowse, onBrowse }: {
+  item: ArtItem; direction: number; canBrowse: boolean;
+  onBrowse: (delta: number) => void;
+}) {
+  const [imageFailed, setImageFailed] = useState(false);
+  const [flipped, setFlipped] = useState(false);
+  const reducedMotion = useReducedMotion();
+  const dragged = useRef(false);
+  const throwing = useRef(false);
+  const playback = useRef<AnimationPlaybackControls>(null);
+  const front = useRef<HTMLButtonElement>(null);
+  const back = useRef<HTMLButtonElement>(null);
+  const focusFlippedFace = useRef(false);
+  const x = useMotionValue(0);
+  const rotate = useTransform(x, [-320, 0, 320], [-17, 0, 17]);
+  const y = useTransform(x, [-320, 0, 320], [-24, 0, -24]);
+
+  useEffect(() => () => playback.current?.stop(), []);
+  useEffect(() => {
+    if (!focusFlippedFace.current) return;
+    focusFlippedFace.current = false;
+    (flipped ? back : front).current?.focus({ preventScroll: true });
+  }, [flipped]);
+
+  function flip(keyboard: boolean) {
+    if (throwing.current || (dragged.current && !keyboard)) return;
+    focusFlippedFace.current = keyboard;
+    setFlipped((value) => !value);
+  }
+
+  function settle(velocity = 0) {
+    if (reducedMotion) x.set(0);
+    else playback.current = animate(x, 0, {
+      type: "spring", stiffness: 350, damping: 27,
+      velocity: Math.max(-700, Math.min(700, velocity)),
+    });
+  }
+
+  function release(event: MouseEvent | TouchEvent | PointerEvent, { offset, velocity }: PanInfo) {
+    const width = front.current?.offsetWidth ?? 320;
+    const threshold = Math.min(110, width * .24);
+    const projected = offset.x + velocity.x * .16;
+    const distance = Math.abs(offset.x);
+    const passesThreshold = distance >= threshold ||
+      (distance >= 18 && Math.sign(projected) === Math.sign(offset.x) && Math.abs(projected) >= threshold);
+
+    if (event.type === "pointercancel" || event.type === "touchcancel" || !passesThreshold) {
+      settle(velocity.x);
+      return;
+    }
+
+    const side = Math.sign(offset.x);
+    if (reducedMotion) {
+      onBrowse(-side);
+      return;
+    }
+
+    throwing.current = true;
+    const target = side * Math.max(width + 65, Math.abs(x.get()) + 65);
+    const speed = Math.max(width * 3, side * velocity.x);
+    playback.current = animate(x, target, {
+      duration: Math.max(.12, Math.min(.32, Math.abs(target - x.get()) / speed)),
+      ease: [.2, .7, .55, 1],
+      onComplete: () => onBrowse(-side),
+    });
+  }
+
+  return (
+    <motion.div
+      className="gallery-deck-entry"
+      initial={reducedMotion ? false : { opacity: .55, x: direction * 32 }}
+      animate={{ opacity: 1, x: 0 }}
+      transition={{ type: "spring", stiffness: 290, damping: 24 }}
+    >
+      <motion.div
+        className="gallery-deck-card"
+        data-draggable={canBrowse}
+        style={{ x, y: reducedMotion ? 0 : y, rotate: reducedMotion ? 0 : rotate }}
+        drag={canBrowse ? "x" : false}
+        dragMomentum={false}
+        onPointerDownCapture={(event) => {
+          if (throwing.current) {
+            event.stopPropagation();
+            return;
+          }
+          playback.current?.stop();
+          dragged.current = false;
+        }}
+        onPointerUpCapture={() => {
+          if (!throwing.current && !dragged.current && x.get() !== 0) settle();
+        }}
+        onDragStart={() => { dragged.current = true; }}
+        onDragEnd={release}
+      >
+        <div className="gallery-deck-flipper" data-flipped={flipped}>
+          <button
+            type="button"
+            ref={front}
+            className="gallery-card-face gallery-card-front"
+            inert={flipped}
+            aria-label={`Flip card for ${item.title}`}
+            onClick={(event) => flip(event.detail === 0)}
+          >
+            <span className="gallery-preview-media">
+              {imageFailed ? (
+                <span className="gallery-preview-missing"><ImageOff size={22} aria-hidden="true" /> Preview unavailable</span>
+              ) : (
+                <img
+                  src={artStill(item, 640)}
+                  alt=""
+                  draggable={false}
+                  decoding="async"
+                  referrerPolicy="no-referrer"
+                  onError={() => setImageFailed(true)}
+                />
+              )}
+            </span>
+            <span className="gallery-card-caption">
+              <span><span>{categoryLabel(item.category)}</span><strong>{item.title}</strong></span>
+              <RotateCw size={17} aria-hidden="true" />
+            </span>
+          </button>
+          <div className="gallery-card-face gallery-card-back" inert={!flipped}>
+            <button
+              type="button"
+              ref={back}
+              className="gallery-card-return"
+              aria-label={`Show artwork preview for ${item.title}`}
+              onClick={(event) => flip(event.detail === 0)}
+            >
+              <RotateCw size={17} aria-hidden="true" />
+            </button>
+            <span>{categoryLabel(item.category)}</span>
+            <h3>{item.title}</h3>
+            {item.description && <p>{item.description}</p>}
+            <Link
+              to={{ pathname: "/art-gallery", search: createSearchParams({ art: item.id }).toString() }}
+              onClick={(event) => { if (throwing.current || (dragged.current && event.detail !== 0)) event.preventDefault(); }}
+            >
+              Open artwork <ArrowUpRight size={16} aria-hidden="true" />
+            </Link>
+          </div>
+        </div>
+      </motion.div>
+    </motion.div>
   );
 }

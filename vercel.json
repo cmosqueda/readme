@@ -4,6 +4,9 @@
   "outputDirectory": "dist",
   "cleanUrls": true,
   "trailingSlash": false,
+  "redirects": [
+    { "source": "/rocket-puncher/ship", "destination": "/rocket-puncher", "permanent": true }
+  ],
   "rewrites": [
     {
       "source": "/studio",

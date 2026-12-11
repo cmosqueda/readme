@@ -58,18 +58,18 @@ function pageHtml(template, { title, description, pathname, type = "website", bo
   const url = `${siteUrl}${pathname}`;
   let html = template
     .replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeHtml(title)}</title>`)
-    .replace(/<meta name="description" content="[^"]*"\s*\/>/, `<meta name="description" content="${escapeHtml(description)}" />`)
+    .replace(/<meta\s+name="description"\s+content="[^"]*"\s*\/>/, `<meta name="description" content="${escapeHtml(description)}" />`)
     .replace(/<link rel="canonical" href="[^"]*"\s*\/>/, `<link rel="canonical" href="${url}" />`)
     .replace(/<meta property="og:title" content="[^"]*"\s*\/>/, `<meta property="og:title" content="${escapeHtml(title)}" />`)
-    .replace(/<meta property="og:description" content="[^"]*"\s*\/>/, `<meta property="og:description" content="${escapeHtml(description)}" />`)
+    .replace(/<meta\s+property="og:description"\s+content="[^"]*"\s*\/>/, `<meta property="og:description" content="${escapeHtml(description)}" />`)
     .replace(/<meta property="og:url" content="[^"]*"\s*\/>/, `<meta property="og:url" content="${url}" />`)
     .replace(/<meta property="og:type" content="[^"]*"\s*\/>/, `<meta property="og:type" content="${type}" />`)
     .replace(/<meta name="twitter:title" content="[^"]*"\s*\/>/, `<meta name="twitter:title" content="${escapeHtml(title)}" />`)
-    .replace(/<meta name="twitter:description" content="[^"]*"\s*\/>/, `<meta name="twitter:description" content="${escapeHtml(description)}" />`);
+    .replace(/<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/>/, `<meta name="twitter:description" content="${escapeHtml(description)}" />`);
   html = replaceMeta(html, /<meta name="twitter:url"[^>]*>/, `<meta name="twitter:url" content="${url}" />`);
   if (publishedTime) html = replaceMeta(html, /<meta property="article:published_time"[^>]*>/, `<meta property="article:published_time" content="${publishedTime}" />`);
   html = html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, `<script type="application/ld+json">${JSON.stringify(schema)}</script>`);
-  const fallback = pathname === "/" ? body : `<div hidden>${body}</div>`;
+  const fallback = pathname === "/" || pathname.startsWith("/rocket-puncher") ? body : `<div hidden>${body}</div>`;
   return html.replace('<div id="root"></div>', `<div id="root">${fallback}</div>`);
 }
 
@@ -91,25 +91,39 @@ async function writePage(relativePath, html) {
 const template = await readFile(path.join(dist, "index.html"), "utf8");
 const [allBlogs, allProjects] = await Promise.all([getContent("blogs"), getContent("projects")]);
 const blogs = allBlogs.filter((blog) => blog.draft !== true);
-const projects = allProjects.filter((project) => project.draft !== true);
+const projects = allProjects
+  .filter((project) => project.draft !== true)
+  .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 const person = {
   "@type": "Person", "@id": `${siteUrl}/#person`, name: "Christine Mosqueda",
   alternateName: ["Tine Mosqueda", "Rocket Puncher", "Christine Reisa Mosqueda", "cmosqueda"],
-  url: `${siteUrl}/`, jobTitle: "Product Systems Analyst",
+  url: `${siteUrl}/`, jobTitle: "System Analyst",
   image: `${siteUrl}/og-image.png`, sameAs: ["https://www.linkedin.com/in/christine-mosqueda-ba202b333/", "https://github.com/cmosqueda"],
 };
 const personSchema = {
   "@context": "https://schema.org", "@graph": [
-    { ...person, description: "Christine Mosqueda, known as Tine Mosqueda and Rocket Puncher, is a Product Systems Analyst specializing in user research, workflow design, system requirements, QA validation, and product delivery.", knowsAbout: ["User Research", "Workflow Design", "System Requirements", "QA Validation", "Product Delivery", "System Design"] },
-    { "@type": "WebSite", "@id": `${siteUrl}/#website`, url: `${siteUrl}/`, name: "Christine Mosqueda | Product Systems Analyst Portfolio", author: { "@id": `${siteUrl}/#person` }, publisher: { "@id": `${siteUrl}/#person` } },
-    { "@type": "ProfilePage", "@id": `${siteUrl}/#profile`, url: `${siteUrl}/`, name: "Christine Mosqueda | Product Systems Analyst Portfolio", about: { "@id": `${siteUrl}/#person` }, mainEntity: { "@id": `${siteUrl}/#person` } },
+    { ...person, description: "Christine Mosqueda, known as Tine Mosqueda and Rocket Puncher, is a System Analyst specializing in user research, workflow design, system requirements, QA validation, and product delivery.", knowsAbout: ["User Research", "Workflow Design", "System Requirements", "QA Validation", "Product Delivery", "System Design"] },
+    { "@type": "WebSite", "@id": `${siteUrl}/#website`, url: `${siteUrl}/`, name: "Christine Mosqueda | System Analyst Portfolio", author: { "@id": `${siteUrl}/#person` }, publisher: { "@id": `${siteUrl}/#person` } },
+    { "@type": "ProfilePage", "@id": `${siteUrl}/#profile`, url: `${siteUrl}/`, name: "Christine Mosqueda | System Analyst Portfolio", about: { "@id": `${siteUrl}/#person` }, mainEntity: { "@id": `${siteUrl}/#person` } },
   ],
 };
 
-const homeBody = `<main class="portfolio-prerender"><h1>Christine Mosqueda</h1><p>I'm Christine Mosqueda, known as Tine Mosqueda and Rocket Puncher, a Product Systems Analyst. Portfolio focused on user research, workflow design, system requirements, QA validation, and product delivery.</p><p>Find Christine Mosqueda on <a href="https://www.linkedin.com/in/christine-mosqueda-ba202b333/" rel="me">LinkedIn</a> and <a href="https://github.com/cmosqueda" rel="me">GitHub</a>.</p><h2>Featured work by Christine Mosqueda</h2><ul>${projects.map((project) => `<li><a href="/projects/${project.slug}">${escapeHtml(project.title)}</a>: ${escapeHtml(project.description)}</li>`).join("")}</ul><h2>Notes and articles by Christine Mosqueda</h2><ul>${blogs.map((blog) => `<li><a href="/blogs/${blog.slug}">${escapeHtml(blog.title)}</a>: ${escapeHtml(blog.summary)}</li>`).join("")}</ul></main>`;
+const homeBody = `<main class="portfolio-prerender">
+  <h1>Christine Mosqueda</h1>
+  <p>System Analyst</p>
+  <p>I map how people actually work, turn what I learn into product requirements, and test what gets built.</p>
+  <p><a href="/rocket-puncher">Play Rocket Puncher</a></p>
+  <h2 id="projects">Selected work</h2>
+  <ul>${projects.map((project) => `<li><a href="/projects/${project.slug}">${escapeHtml(project.title)}</a>: ${escapeHtml(project.description)}</li>`).join("")}</ul>
+  <h2 id="blogs">Writing</h2>
+  <ul>${blogs.map((blog) => `<li><a href="/blogs/${blog.slug}">${escapeHtml(blog.title)}</a>: ${escapeHtml(blog.summary)}</li>`).join("")}</ul>
+  <h2 id="contact">Contact</h2>
+  <p><a href="https://www.linkedin.com/in/christine-mosqueda-ba202b333/" rel="me">LinkedIn</a> · <a href="https://github.com/cmosqueda" rel="me">GitHub</a></p>
+  <p><a href="/art-gallery">Art gallery</a></p>
+</main>`;
 await writeFile(path.join(dist, "index.html"), pageHtml(template, {
-  title: "Christine Mosqueda | Product Systems Analyst Portfolio",
-  description: "Christine Mosqueda, known as Tine Mosqueda and Rocket Puncher — Product Systems Analyst portfolio featuring user research, workflow design, system requirements, QA validation, and product delivery.",
+  title: "Christine Mosqueda | System Analyst",
+  description: "Selected projects and writing by Christine Mosqueda, a System Analyst working across user research, workflow design, requirements, and QA.",
   pathname: "/", body: homeBody, schema: personSchema,
 }));
 
@@ -141,10 +155,19 @@ await writePage("art-gallery", pageHtml(template, {
   schema: { "@context": "https://schema.org", "@type": "CollectionPage", name: "Art Gallery", description: "Creative works by Christine Mosqueda.", url: `${siteUrl}/art-gallery`, author: person },
 }));
 
+const gameTitle = "Rocket Puncher | Flight Deck";
+const gameDescription = "Explore a connected pixel-art spacecraft in 2.5D and recover Rocket Puncher’s mission logs.";
+await writePage("rocket-puncher", pageHtml(template, {
+  title: gameTitle, description: gameDescription, pathname: "/rocket-puncher",
+  body: `<main class="portfolio-prerender"><h1>${gameTitle}</h1><p>${gameDescription} The game requires JavaScript.</p><p><a href="/">Back to portfolio</a></p></main>`,
+  schema: { "@context": "https://schema.org", "@type": "WebPage", name: gameTitle, description: gameDescription, url: `${siteUrl}/rocket-puncher` },
+}));
+
 const today = new Date().toISOString().slice(0, 10);
 const sitemapEntries = [
   { pathname: "/", lastmod: today },
   { pathname: "/art-gallery", lastmod: today },
+  { pathname: "/rocket-puncher", lastmod: today },
   ...blogs.map((blog) => ({ pathname: `/blogs/${blog.slug}`, lastmod: blog.date })),
   ...projects.map((project) => ({ pathname: `/projects/${project.slug}`, lastmod: today })),
 ];

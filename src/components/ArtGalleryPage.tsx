@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link, useSearchParams } from "react-router-dom";
-import { motion, useReducedMotion } from "framer-motion";
-import { ArrowLeft, ArrowUp, ChevronLeft, ChevronRight, ExternalLink, FileText, X } from "lucide-react";
+import { ArrowUp, ChevronLeft, ChevronRight, ExternalLink, FileText, X } from "lucide-react";
 import {
   artEmbedUrl,
   artOriginalUrl,
@@ -12,18 +11,20 @@ import {
   useArtGallery,
   type ArtItem,
 } from "../lib/art";
-import { fadeInUp, scrollBehavior } from "../lib/motion";
+import { scrollBehavior } from "../lib/motion";
 import { setPageSeo } from "../lib/seo";
 import ThemeToggle from "./ThemeToggle";
+import BrandMark from "./BrandMark";
 
 const ALL = "all";
 
 export default function ArtGalleryPage() {
-  const reducedMotion = useReducedMotion();
   const state = useArtGallery();
   const [params, setParams] = useSearchParams();
-  const [openIndex, setOpenIndex] = useState<number | null>(null);
   const [showTop, setShowTop] = useState(false);
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const artworkTrigger = useRef<HTMLButtonElement | null>(null);
+  const restoreFocus = useRef(false);
 
   useEffect(() => {
     const onScroll = () => setShowTop((window.scrollY || document.documentElement.scrollTop) > 320);
@@ -50,6 +51,15 @@ export default function ArtGalleryPage() {
     () => (data ? data.items.filter((item) => active === ALL || item.category === active) : []),
     [data, active],
   );
+  const openIndex = visible.findIndex((item) => item.id === params.get("art"));
+
+  useEffect(() => {
+    if (openIndex !== -1 || !restoreFocus.current) return;
+    restoreFocus.current = false;
+    const target = artworkTrigger.current?.isConnected ? artworkTrigger.current : titleRef.current;
+    target?.focus({ preventScroll: true });
+    artworkTrigger.current = null;
+  }, [openIndex]);
 
   const counts = useMemo(() => {
     const map: Record<string, number> = {};
@@ -60,24 +70,35 @@ export default function ArtGalleryPage() {
   }, [data]);
 
   const select = (category: string) => {
-    setOpenIndex(null);
     setParams(category === ALL ? {} : { c: category }, { replace: true });
   };
 
+  const setArtwork = (id: string | null) => {
+    const next = new URLSearchParams(params);
+    if (id === null) next.delete("art");
+    else next.set("art", id);
+    setParams(next, { replace: true, preventScrollReset: true });
+  };
+
+  const closeArtwork = () => {
+    restoreFocus.current = true;
+    setArtwork(null);
+  };
+
   return (
-    <main className="app-shell github-detail relative min-h-screen w-full px-4 py-8 md:py-12">
-      <motion.div variants={fadeInUp} initial={reducedMotion ? false : "hidden"} animate="visible" className="mx-auto w-full max-w-6xl">
-        <div className="mb-6 flex items-center justify-between gap-4">
-          <Link to="/#gallery" className="github-detail-back group inline-flex items-center gap-2">
-            <ArrowLeft size={14} className="transition-transform group-hover:-translate-x-0.5" />
+    <main className="editorial editorial-reading editorial-gallery" inert={openIndex >= 0}>
+      <div className="editorial-container">
+        <nav className="editorial-topbar" aria-label="Gallery navigation">
+          <Link to="/#gallery">
+            <BrandMark size={22} />
             Back to portfolio
           </Link>
-          <ThemeToggle className="github-theme-toggle" />
-        </div>
+          <ThemeToggle className="editorial-theme" />
+        </nav>
 
-        <header className="mb-6">
-          <h1 className="art-page-title">Art gallery</h1>
-          <p className="art-page-sub">
+        <header className="editorial-reading-header">
+          <h1 ref={titleRef} tabIndex={-1}>Art gallery</h1>
+          <p className="editorial-deck">
             Branding, layout edits, illustrations, and animations{data ? ` · ${data.items.length} works` : ""}.
           </p>
         </header>
@@ -108,14 +129,26 @@ export default function ArtGalleryPage() {
         {data && visible.length === 0 && <div className="art-note">Nothing here yet.</div>}
 
         <div className="art-masonry">
-          {visible.map((item, index) => (
-            <GridCard key={item.id} item={item} onOpen={() => setOpenIndex(index)} />
+          {visible.map((item) => (
+            <GridCard
+              key={item.id}
+              item={item}
+              onOpen={(button) => {
+                artworkTrigger.current = button;
+                setArtwork(item.id);
+              }}
+            />
           ))}
         </div>
-      </motion.div>
+      </div>
 
-      {openIndex !== null && visible[openIndex] && (
-        <Lightbox items={visible} index={openIndex} onIndex={setOpenIndex} onClose={() => setOpenIndex(null)} />
+      {openIndex >= 0 && (
+        <Lightbox
+          items={visible}
+          index={openIndex}
+          onIndex={(index) => setArtwork(visible[index].id)}
+          onClose={closeArtwork}
+        />
       )}
 
       {/* FLOATING BACK TO TOP BUTTON */}
@@ -133,7 +166,7 @@ export default function ArtGalleryPage() {
   );
 }
 
-function GridCard({ item, onOpen }: { item: ArtItem; onOpen: () => void }) {
+function GridCard({ item, onOpen }: { item: ArtItem; onOpen: (button: HTMLButtonElement) => void }) {
   const [hover, setHover] = useState(false);
   const src = item.kind === "gif" && hover ? artSrc(item, 900) : artStill(item, 900);
 
@@ -141,7 +174,7 @@ function GridCard({ item, onOpen }: { item: ArtItem; onOpen: () => void }) {
     <button
       type="button"
       className="art-card"
-      onClick={onOpen}
+      onClick={(event) => onOpen(event.currentTarget)}
       onMouseEnter={() => setHover(true)}
       onMouseLeave={() => setHover(false)}
       onFocus={() => setHover(true)}
@@ -212,7 +245,16 @@ function Lightbox({
         if (Math.abs(delta) > 60) go(delta < 0 ? 1 : -1);
       }}
     >
-      <button ref={closeRef} type="button" className="art-lb-btn art-lb-close" aria-label="Close" onClick={onClose}>
+      <button
+        ref={closeRef}
+        type="button"
+        className="art-lb-btn art-lb-close"
+        aria-label="Close"
+        onClick={(event) => {
+          event.stopPropagation();
+          onClose();
+        }}
+      >
         <X size={20} />
       </button>
       {items.length > 1 && (

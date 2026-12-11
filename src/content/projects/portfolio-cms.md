@@ -3,7 +3,7 @@ title: "Portfolio Custom CMS"
 category: "Developer Tools • Content Workflow"
 role: "Product Designer & Full-stack Developer"
 status: "Live"
-description: "A private, GitHub-authenticated CMS that lets me manage portfolio articles and featured projects as Markdown, then publish them through the same Vercel deployment pipeline as the site."
+description: "I built an editor that lets me publish Markdown articles and projects through GitHub and Vercel without editing the site by hand."
 tools:
   - "React"
   - "TypeScript"
@@ -25,7 +25,7 @@ details:
     value: "GitHub → Vercel"
   - label: "Database required"
     value: "None"
-order: 0
+order: 2
 draft: false
 ---
 

@@ -55,7 +55,7 @@ export const personas: Record<PersonaId, Persona> = {
     ],
     focusLine: "// MISSION: user research, workflow design, product requirements, system mapping, QA validation.",
     avatar: rocketAvatar,
-    themeColor: "#0c020a",
+    themeColor: "#080f1a",
   },
 };
 

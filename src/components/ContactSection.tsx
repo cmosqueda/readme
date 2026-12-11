@@ -1,35 +1,35 @@
-import { usePersona } from "../context/persona";
+import { lazy, Suspense, useState } from "react";
+import { Send } from "lucide-react";
 import { contactLinks } from "../data/contact";
 import { iconRegistry } from "../lib/iconRegistry";
-import favicon from "../assets/favicon.png";
-import IdentitySwitch from "./IdentitySwitch";
+import PixelSpace from "./PixelSpace";
+
+const StatusTicketModal = lazy(() => import("./StatusTicketModal"));
 
 export default function ContactSection() {
-  const { identity } = usePersona();
+  const [ticketOpen, setTicketOpen] = useState(false);
 
   return (
-    <footer className="github-footer">
-      <div className="github-footer-inner">
-        <div className="github-footer-brand"><img src={favicon} alt={identity.name} className="github-footer-favicon" /><span>© {new Date().getFullYear()} <IdentitySwitch showHint={false} /></span></div>
-        <nav className="github-footer-links" aria-label="Contact links">
-          {contactLinks.map((contact) => {
-            const Icon = iconRegistry[contact.iconKey];
-            return (
-              <a
-                key={contact.id}
-                href={contact.link}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={contact.platform}
-                title={contact.platform}
-              >
-                <Icon size={16} aria-hidden="true" />
-                <span className="github-footer-link-label">{contact.platform}</span>
-              </a>
-            );
+    <footer className="editorial-section editorial-footer" id="contact" tabIndex={-1}>
+      <PixelSpace scene="footer" />
+      <span className="editorial-footer-wordmark" aria-hidden="true">Rocket Puncher</span>
+      <div className="editorial-container">
+        <h2>Contact</h2>
+        <button type="button" className="editorial-inquiry" onClick={() => setTicketOpen(true)}>
+          <Send size={16} aria-hidden="true" /> Send an inquiry
+        </button>
+        <nav aria-label="Contact links">
+          {contactLinks.map(({ id, link, platform, iconKey }) => {
+            const Icon = iconRegistry[iconKey];
+            return <a key={id} href={link}><Icon size={17} aria-hidden="true" />{platform}</a>;
           })}
         </nav>
       </div>
+      {ticketOpen && (
+        <Suspense fallback={null}>
+          <StatusTicketModal open onClose={() => setTicketOpen(false)} />
+        </Suspense>
+      )}
     </footer>
   );
 }

@@ -1,9 +1,9 @@
 ---
-title: "Wyzard: The Reflowable Interactive Ebook & Editorial WYSIWYG Designer"
+title: "Wyzard"
 category: "Digital Publishing • Creative Tools"
 role: "Product Designer & Full-stack Developer"
 status: "In Progress"
-description: "A local-first, visual drag-and-drop designer packaged as a web-browser extension for reflowable editorial layouts and interactive ebooks, built to bridge graphic design control with multi-device responsiveness."
+description: "I built a visual editor for responsive layouts and interactive ebooks. Designers can preview a layout across screen sizes and export it to the web or EPUB."
 tools:
   - "React"
   - "TypeScript"
@@ -23,7 +23,7 @@ details:
     value: "Reflowable"
   - label: "Export Formats"
     value: "Web HTML5 & EPUB 3"
-order: 0
+order: 1
 draft: false
 ---
 
