@@ -47,7 +47,7 @@ const studioMarkdownComponents = {
 import { setPageSeo } from "../lib/seo";
 import { useProfileStatus, type ProfileStatus } from "../data/status";
 import ProfileStatusBadge from "../components/StatusBadge";
-import profilePic from "../assets/glorious-goat.jpg";
+import PixelSpace from "../components/PixelSpace";
 import { statusIconList, renderStatusIcon } from "../lib/statusIcons";
 
 type Post = {
@@ -1700,7 +1700,7 @@ function StatusModal({
                 Edit profile status
               </h2>
               <p className="text-xs text-[var(--gh-muted)]">
-                Shows on desktop avatar & mobile header.
+                Shows as a chip above the name in the home banner.
               </p>
             </div>
           </div>
@@ -1788,45 +1788,19 @@ function StatusModal({
             </div>
           </div>
 
-          <div className="rounded-lg border border-[var(--gh-border)] bg-[var(--gh-subtle)] p-3">
-            <div className="mb-2 flex items-center justify-between text-[11px] font-medium text-[var(--gh-muted)]">
-              <span>Live preview</span>
-              <span>Desktop & Mobile</span>
-            </div>
-
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div className="flex flex-col items-center justify-center rounded-md border border-[var(--gh-border)] bg-[var(--gh-canvas)] p-3">
-                <span className="mb-2 text-[10px] font-medium text-[var(--gh-muted)]">Desktop Side Panel</span>
-                <div className="relative inline-block">
-                  <div className="h-16 w-16 overflow-hidden rounded-full border border-[var(--gh-border)] bg-[var(--gh-subtle)]">
-                    <img
-                      src={profilePic}
-                      alt="Profile"
-                      className="h-full w-full object-cover"
-                    />
-                  </div>
-                  <ProfileStatusBadge
-                    variant="desktop-corner"
-                    customStatus={{ emoji, message }}
-                    expandAlways={true}
-                    disableModal={true}
-                    className="!max-w-[155px] !text-[10px]"
-                  />
+          <div className="space-y-1.5">
+            <span className="text-[11px] font-medium text-[var(--gh-muted)]">Live preview &middot; home banner</span>
+            <div className="editorial status-preview">
+              <section className="editorial-intro">
+                <div className="editorial-intro-space"><PixelSpace scene="intro" /></div>
+                <div className="editorial-container">
+                  <ProfileStatusBadge customStatus={{ emoji, message }} disableModal />
+                  <h1>Christine Mosqueda</h1>
+                  <p className="editorial-role">System Analyst</p>
                 </div>
-              </div>
-
-              <div className="flex flex-col justify-center rounded-md border border-[var(--gh-border)] bg-[var(--gh-canvas)] p-3">
-                <span className="mb-2 text-[10px] font-medium text-[var(--gh-muted)]">Mobile Banner</span>
-                <ProfileStatusBadge
-                  variant="mobile-banner"
-                  customStatus={{ emoji, message }}
-                  disableModal={true}
-                  className="!text-[11px]"
-                />
-              </div>
+              </section>
             </div>
-          </div>
-        </div>
+          </div>        </div>
 
         <div className="studio-modal-actions flex items-center justify-between border-t border-[var(--gh-border)] pt-3">
           <button
