@@ -298,7 +298,7 @@
     left: max(.55rem, env(safe-area-inset-left));
     margin: 0;
   }
-  .editorial-intro-space { height: clamp(10rem, 34vw, 12rem); }
+  .editorial-intro-space { height: calc(clamp(14rem, 48vw, 18rem) + env(safe-area-inset-top)); }
 }
 @media (max-height: 32rem) and (min-width: 35rem) and (orientation: landscape) {
   .portfolio-rail-profile { display: none; }
