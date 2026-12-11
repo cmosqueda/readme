@@ -290,6 +290,16 @@
   .portfolio-rail[data-collapsed="true"] .portfolio-rail-profile { display: none; }
 }
 
+@media not ((min-width: 35rem) and (orientation: landscape)) {
+  .portfolio-rail {
+    position: fixed;
+    top: var(--portfolio-rail-top);
+    right: max(.55rem, env(safe-area-inset-right));
+    left: max(.55rem, env(safe-area-inset-left));
+    margin: 0;
+  }
+  .editorial-intro-space { height: clamp(10rem, 34vw, 12rem); }
+}
 @media (max-height: 32rem) and (min-width: 35rem) and (orientation: landscape) {
   .portfolio-rail-profile { display: none; }
 }
