@@ -216,152 +216,17 @@
   mask-image: radial-gradient(ellipse at 50% 45%, transparent 35%, black 100%);
   -webkit-mask-image: radial-gradient(ellipse at 50% 45%, transparent 35%, black 100%);
 }
-
-.portfolio-home {
-  --portfolio-header-height: 64px;
-  min-height: 100svh;
-}
-
-.portfolio-flight {
-  height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
-}
-
-.portfolio-main { padding-top: clamp(1rem, 3vw, 2.5rem); }
-.portfolio-main[data-aligning-section] { overflow-anchor: none; }
 .portfolio-section:not(#contact) { padding-inline: clamp(1rem, 3vw, 1.5rem); }
 .portfolio-section { scroll-margin-top: calc(var(--portfolio-header-height) + env(safe-area-inset-top) + 1rem); }
 .portfolio-section:focus { outline: none; }
 .portfolio-section + .portfolio-section { margin-top: clamp(2.75rem, 6vw, 5.5rem); }
-.portfolio-home .github-sidebar, .portfolio-home .portfolio-desktop-nav { display: none; }
-
-@media (min-width: 72rem) {
-  .portfolio-home { display: grid; grid-template-columns: 18rem minmax(0, 1fr); }
-  .portfolio-home .github-sidebar {
-    display: flex;
-    position: sticky;
-    top: env(safe-area-inset-top);
-    align-self: start;
-    height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
-    overflow-y: auto;
-  }
-  .portfolio-home .portfolio-desktop-nav { display: flex; }
-  .portfolio-home .portfolio-compact-nav { display: none; }
-  .portfolio-home .orbital-mobile-profile { display: none; }
-}
 
 /* ==========================================================================
    Sidebar, Avatar Orbit & Strength Marquee
    ========================================================================== */
-.github-sidebar {
-  background: linear-gradient(180deg, var(--orb-panel) 0%, var(--orb-recessed) 100%);
-  border-right: 1px solid var(--orb-border);
-  color: var(--orb-text);
-}
-
-.orbital-avatar-stage {
-  position: relative;
-  margin: 0 auto;
-  display: inline-block;
-}
-
-.orbital-avatar-orbit {
-  position: absolute;
-  inset: -7px;
-  border-radius: 50%;
-  border: 1px dashed rgba(96, 165, 250, 0.36);
-  pointer-events: none;
-  animation: orbital-spin 28s linear infinite;
-}
-
-.orbital-avatar-orbit::after {
-  content: "";
-  position: absolute;
-  top: 10px;
-  right: 14px;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--orb-cyan);
-  box-shadow: 0 0 10px var(--orb-cyan);
-}
-
-@keyframes orbital-spin {
-  to { transform: rotate(360deg); }
-}
-
-.orbital-avatar-trigger {
-  padding: 4px;
-  background: linear-gradient(135deg, rgba(96, 165, 250, 0.55), rgba(59, 130, 246, 0.14) 55%, rgba(56, 189, 248, 0.45));
-  box-shadow: 0 0 30px -6px rgba(59, 130, 246, 0.35);
-  transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 220ms ease;
-}
-
-.orbital-avatar-trigger:hover {
-  transform: scale(1.025);
-  box-shadow: 0 0 36px -2px rgba(96, 165, 250, 0.52);
-}
-
-.orbital-avatar-frame {
-  background: var(--orb-elevated);
-  border: 2px solid var(--orb-panel);
-}
-
-.github-avatar {
-  border-radius: 50%;
-  object-fit: cover;
-}
-
-.orbital-sys-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.18rem 0.52rem;
-  border-radius: 999px;
-  background: var(--orb-soft);
-  border: 1px solid rgba(96, 165, 250, 0.3);
-  font-family: var(--font-mono);
-  font-size: 0.625rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  color: var(--orb-ice);
-}
-
-.orbital-live-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--orb-live);
-  box-shadow: 0 0 8px var(--orb-live);
-  animation: orbital-pulse 2.2s ease-in-out infinite;
-}
-
-@keyframes orbital-pulse {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.45; transform: scale(0.82); }
-}
-
-.orbital-strength-chip {
-  background: var(--orb-elevated);
-  border: 1px solid var(--orb-border);
-  transition: border-color 150ms ease;
-}
-
-.orbital-strength-chip:hover {
-  border-color: var(--orb-rim);
-}
 
 .github-muted { color: var(--orb-secondary) !important; }
-.github-link, .github-repo-name { color: var(--orb-ice); }
-.github-side-heading {
-  color: var(--orb-muted);
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  border-bottom: 1px solid var(--orb-border);
-  padding-bottom: 0.45rem;
-}
+.github-repo-name { color: var(--orb-ice); }
 
 .github-button, .github-icon-button, .github-theme-toggle {
   color: var(--orb-text);
@@ -421,23 +286,6 @@
   color: var(--orb-ice);
 }
 .github-tabs { display: flex; height: 64px; align-items: stretch; overflow-x: auto; gap: 0.25rem; }
-.portfolio-topbar {
-  top: env(safe-area-inset-top);
-  z-index: 40;
-  background: var(--orb-panel);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-}
-.portfolio-topbar .github-tabs { overflow: visible; }
-.portfolio-topbar .portfolio-desktop-nav { padding-inline: clamp(1rem, 2vw, 1.5rem); }
-.portfolio-compact-nav {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  min-height: var(--portfolio-header-height);
-  padding-inline: clamp(1rem, 3vw, 1.5rem);
-}
 .github-tab {
   color: var(--orb-muted);
   border-bottom: 2px solid transparent;
@@ -448,270 +296,15 @@
   color: var(--orb-text);
   background: var(--orb-soft);
 }
-.orbital-tab-idx {
-  color: var(--orb-muted);
-  opacity: 0.75;
-}
 .github-tab-active {
   color: var(--orb-text);
   border-bottom-color: var(--orb-cobalt);
   font-weight: 600;
 }
-.github-tab-active .orbital-tab-idx {
-  color: var(--orb-ice);
-  opacity: 1;
-}
-
-.github-mobile-brand, .github-mobile-menu {
-  color: var(--orb-text);
-  background: var(--orb-topbar);
-  border: 1px solid var(--orb-border);
-  border-radius: 8px;
-}
-.github-mobile-brand {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.5rem 0.75rem;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 600;
-}
-.github-mobile-brand { min-width: 0; }
-.github-mobile-brand svg, .github-mobile-menu { flex-shrink: 0; }
-.github-mobile-brand span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
-:root:has(.portfolio-home) { scrollbar-gutter: stable; }
-:root:has(.github-mobile-dialog[open]) { overflow: hidden; }
-.github-mobile-dialog {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  height: 100dvh;
-  max-width: none;
-  max-height: none;
-  padding: max(0.75rem, env(safe-area-inset-top)) max(0.75rem, env(safe-area-inset-right))
-    max(0.75rem, env(safe-area-inset-bottom)) max(0.75rem, env(safe-area-inset-left));
-  overflow: hidden;
-  background: rgb(2 6 14 / 72%);
-}
-.github-mobile-dialog::backdrop { background: transparent; }
-.github-mobile-dialog[open] { display: flex; justify-content: flex-end; }
-.github-mobile-panel {
-  width: min(100%, 21rem);
-  max-height: 100%;
-  padding: clamp(1rem, 3dvh, 1.5rem);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  background: var(--orb-panel);
-  border: 1px solid var(--orb-border);
-  border-radius: 12px;
-  color: var(--orb-text);
-  box-shadow: var(--orb-card-shadow);
-}
-.github-mobile-panel-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  margin-bottom: clamp(0.75rem, 3dvh, 1.5rem);
-}
-.github-mobile-nav { display: grid; gap: clamp(0.35rem, 1.5dvh, 0.7rem); }
-
-.github-mobile-nav-item {
-  color: var(--orb-secondary);
-  border: 1px solid var(--orb-border);
-  background: var(--orb-elevated);
-  border-radius: 8px;
-  transition: border-color 150ms ease, background 150ms ease, color 150ms ease;
-}
-.github-mobile-nav-item:hover {
-  color: var(--orb-text);
-  border-color: var(--orb-rim);
-}
-.github-mobile-nav-item-active {
-  color: var(--orb-text);
-  border-color: var(--orb-rim);
-  background: var(--orb-soft);
-}
-
-.orbital-mobile-profile {
-  margin-bottom: 1rem;
-  background: var(--orb-panel);
-  border: 1px solid var(--orb-border);
-  border-radius: 12px;
-  padding: 1.15rem;
-  box-shadow: var(--orb-card-shadow);
-}
 
 /* ==========================================================================
    README Dossier + Banner Header
    ========================================================================== */
-.github-readme { color: var(--orb-text); }
-.github-readme-tab {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  width: fit-content;
-  border: 1px solid var(--orb-border);
-  border-bottom: 0;
-  border-radius: 10px 10px 0 0;
-  background: var(--orb-panel);
-  padding: 0.6rem 1rem;
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  font-weight: 600;
-  position: relative;
-  z-index: 2;
-  margin-bottom: -1px;
-}
-.orbital-tab-badge {
-  font-size: 0.62rem;
-  padding: 0.1rem 0.44rem;
-  border-radius: 999px;
-  background: var(--orb-soft);
-  color: var(--orb-ice);
-  border: 1px solid rgba(96, 165, 250, 0.3);
-}
-.github-file-icon { color: var(--orb-ice); }
-.github-readme-body {
-  background: var(--orb-panel);
-  border: 1px solid var(--orb-border);
-  border-radius: 0 12px 12px 12px;
-  box-shadow: var(--orb-card-shadow);
-  overflow: hidden;
-  padding: 0;
-}
-
-.orbital-banner-strip {
-  position: relative;
-  height: 180px;
-  width: 100%;
-  overflow: hidden;
-  background: #02050c;
-  border-bottom: 1px solid var(--orb-border);
-}
-
-:root[data-theme="dark"] .orbital-banner-strip {
-  border-bottom: 0;
-}
-
-@media (min-width: 640px) {
-  .orbital-banner-strip {
-    height: 220px;
-  }
-}
-
-.orbital-banner-canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
-.orbital-banner-strip::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  background: linear-gradient(180deg, rgba(2, 5, 12, 0.02) 0%, rgba(2, 5, 12, 0.22) 100%);
-  pointer-events: none;
-}
-
-:root[data-theme="dark"] .orbital-banner-strip::after {
-  background: linear-gradient(180deg, rgba(3, 6, 12, 0.04) 0%, rgba(7, 13, 24, 0.25) 68%, var(--orb-panel) 100%);
-}
-
-.orbital-banner-wordmark {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.6rem;
-  pointer-events: none;
-  color: #dbeafe;
-  font-family: var(--font-sans);
-  font-size: clamp(0.95rem, 2vw, 1.18rem);
-  font-weight: 500;
-  letter-spacing: -0.02em;
-  text-shadow: 0 2px 18px rgba(3, 6, 12, 0.85);
-}
-
-.orbital-banner-rocket {
-  position: absolute;
-  right: -0.5rem;
-  bottom: -0.75rem;
-  z-index: 2;
-  width: 120px;
-  height: 150px;
-  pointer-events: none;
-  opacity: 0.92;
-  filter: drop-shadow(0 0 22px rgba(56, 189, 248, 0.28));
-}
-
-@media (min-width: 640px) {
-  .orbital-banner-rocket {
-    right: 2.25rem;
-    bottom: -0.35rem;
-    width: 165px;
-    height: 205px;
-  }
-}
-
-.orbital-readme-inner {
-  padding: clamp(1.35rem, 3.8vw, 2.75rem);
-}
-
-.github-readme-title {
-  font-size: clamp(2rem, 4.8vw, 3.4rem);
-  line-height: 1.06;
-  font-weight: 700;
-  letter-spacing: -0.035em;
-  color: #ffffff;
-}
-.github-readme-title span {
-  color: #ffffff;
-  transition: color 180ms ease, text-shadow 180ms ease;
-}
-:root[data-theme="light"] .github-readme-title,
-:root[data-theme="light"] .github-readme-title span {
-  color: var(--orb-text);
-}
-.github-readme-title:hover span,
-.github-readme-title .identity-switch:hover,
-.github-readme-title .identity-switch:hover span,
-.github-readme-title .identity-switch:focus-visible span {
-  color: var(--orb-ice);
-  text-shadow: 0 0 18px var(--orb-glow);
-}
-
-.github-quote {
-  display: flex;
-  max-width: 54rem;
-  flex-direction: column;
-  gap: 0.9rem;
-  border-left: 3px solid var(--orb-cobalt);
-  padding-left: 1.1rem;
-  color: var(--orb-secondary);
-  font-size: 0.98rem;
-  line-height: 1.7;
-}
-
-.orbital-focus-line {
-  display: inline-block;
-  width: fit-content;
-  padding: 0.45rem 0.75rem;
-  border-radius: 8px;
-  background: var(--orb-recessed);
-  border: 1px solid var(--orb-border);
-  font-family: var(--font-mono);
-  font-size: 0.76rem;
-  color: var(--orb-ice);
-}
 
 /* ==========================================================================
    Contribution Aquarium (Arcade Telemetry Bezel)
@@ -872,47 +465,6 @@
 /* ==========================================================================
    Section Headings, Projects Pinboard, Blogs List & Experience Timeline
    ========================================================================== */
-.section-kicker {
-  color: var(--orb-ice);
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
-.github-section-heading {
-  display: flex;
-  align-items: center;
-  gap: 0.85rem;
-  margin-bottom: 1.35rem;
-  padding-bottom: 1rem;
-  border-bottom: 1px solid var(--orb-border);
-  color: var(--orb-text);
-}
-.github-section-heading h2 { font-size: 1.18rem; font-weight: 700; letter-spacing: -0.02em; }
-.github-section-heading p { margin-top: 0.15rem; color: var(--orb-muted); font-size: 0.84rem; }
-.github-section-icon {
-  width: 36px;
-  height: 36px;
-  border-radius: 9px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--orb-soft);
-  border: 1px solid rgba(96, 165, 250, 0.28);
-  color: var(--orb-ice);
-  flex-shrink: 0;
-}
-.orbital-section-tag {
-  margin-left: auto;
-  font-family: var(--font-mono);
-  font-size: 0.66rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--orb-muted);
-}
 
 .github-repo-card {
   position: relative;
@@ -958,27 +510,6 @@
   font-weight: 600;
   white-space: nowrap;
 }
-.orbital-status-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.18rem 0.55rem;
-  border-radius: 999px;
-  font-family: var(--font-mono);
-  font-size: 0.65rem;
-  font-weight: 600;
-  white-space: nowrap;
-}
-.orbital-status-pill--live {
-  color: var(--orb-live);
-  background: rgba(52, 211, 153, 0.1);
-  border: 1px solid rgba(52, 211, 153, 0.32);
-}
-.orbital-status-pill--stable {
-  color: var(--orb-cyan);
-  background: rgba(56, 189, 248, 0.1);
-  border: 1px solid rgba(56, 189, 248, 0.32);
-}
 .github-topic {
   background: var(--orb-soft);
   border: 1px solid rgba(96, 165, 250, 0.22);
@@ -989,104 +520,6 @@
   font-size: 0.68rem;
   font-weight: 500;
 }
-.orbital-metric-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.5rem;
-}
-.orbital-metric-cell {
-  padding: 0.45rem 0.65rem;
-  border-radius: 8px;
-  background: var(--orb-recessed);
-  border: 1px solid var(--orb-border);
-}
-.orbital-metric-label {
-  display: block;
-  font-family: var(--font-mono);
-  font-size: 0.6rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--orb-muted);
-}
-.orbital-metric-value {
-  display: block;
-  margin-top: 0.1rem;
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
-  font-weight: 600;
-  color: var(--orb-text);
-}
-.github-language-dot {
-  width: 0.55rem;
-  height: 0.55rem;
-  border-radius: 50%;
-  background: var(--orb-arcade);
-}
-
-.github-article-list {
-  border: 1px solid var(--orb-border);
-  border-radius: 12px;
-  background: var(--orb-panel);
-  box-shadow: var(--orb-card-shadow);
-  overflow: hidden;
-}
-.github-article-card {
-  position: relative;
-  display: flex;
-  align-items: flex-start;
-  gap: 1rem;
-  padding: 1.25rem 1.35rem;
-  color: var(--orb-text);
-  border-bottom: 1px solid var(--orb-border);
-  transition: background 160ms ease;
-}
-.github-article-list > :last-child .github-article-card { border-bottom: 0; }
-.github-article-card::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 3px;
-  background: var(--orb-cobalt);
-  transform: scaleY(0);
-  transition: transform 180ms ease;
-}
-.github-article-card:hover { background: var(--orb-elevated); }
-.github-article-card:hover::before { transform: scaleY(1); }
-.github-article-card h3 { color: var(--orb-ice); font-size: 1.02rem; font-weight: 700; line-height: 1.35; }
-.github-article-card p { margin-top: 0.38rem; color: var(--orb-secondary); font-size: 0.85rem; line-height: 1.58; }
-
-.orbital-log-badge {
-  flex-shrink: 0;
-  padding: 0.24rem 0.5rem;
-  border-radius: 6px;
-  background: var(--orb-recessed);
-  border: 1px solid var(--orb-border);
-  font-family: var(--font-mono);
-  font-size: 0.65rem;
-  font-weight: 700;
-  color: var(--orb-ice);
-  margin-top: 0.15rem;
-}
-
-.github-activity-title {
-  margin-bottom: 1.35rem;
-  color: var(--orb-text);
-  font-size: 1.3rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-}
-.github-month-divider {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  color: var(--orb-secondary);
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-}
-.github-month-divider strong { color: var(--orb-text); }
-.github-month-divider i { height: 1px; flex: 1; background: var(--orb-border); }
 
 .github-activity-timeline {
   position: relative;
@@ -1142,11 +575,6 @@
   background: var(--orb-void);
   border: 2px solid var(--orb-cobalt);
 }
-.github-experience-item--current::before {
-  background: var(--orb-live);
-  border-color: var(--orb-live);
-  box-shadow: 0 0 10px var(--orb-live);
-}
 .github-experience-item h3 { color: var(--orb-text); font-size: 0.98rem; font-weight: 700; }
 .github-experience-item p { margin-top: 0.35rem; color: var(--orb-secondary); font-size: 0.84rem; }
 .github-experience-item time { color: var(--orb-ice); font-family: var(--font-mono); font-size: 0.72rem; }
@@ -1154,116 +582,22 @@
 /* ==========================================================================
    Footer
    ========================================================================== */
-.github-footer {
-  margin-top: 0;
-  border-top: 1px solid var(--orb-border);
-  background: var(--orb-panel);
-}
-.github-footer-inner {
-  display: flex;
-  max-width: 1120px;
-  margin: 0 auto;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 1.75rem 1.5rem;
-  color: var(--orb-muted);
-  font-size: 0.78rem;
-}
-.github-footer-brand, .github-footer-links { display: flex; align-items: center; gap: 0.7rem; }
-.github-footer-brand { font-family: var(--font-mono); }
-.github-footer-links { flex-wrap: wrap; justify-content: flex-end; }
-.github-footer-links a {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.42rem 0.72rem;
-  border-radius: 8px;
-  background: var(--orb-recessed);
-  border: 1px solid var(--orb-border);
-  color: var(--orb-secondary);
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
-  transition: border-color 150ms ease, color 150ms ease;
-}
-.github-footer-links a svg { display: block; flex-shrink: 0; }
-.github-footer-links a:hover { border-color: var(--orb-rim); color: var(--orb-ice); }
-.github-footer-favicon {
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 1px solid var(--orb-border);
-}
 
 /* ==========================================================================
    Detail Routes (Blogs & Case Studies)
    ========================================================================== */
-.github-detail { color: var(--orb-text); background: transparent; }
 .orbital-progress-track { background: var(--orb-recessed); }
 .orbital-progress-fill {
   background: linear-gradient(90deg, var(--orb-cobalt), var(--orb-cyan));
   box-shadow: 0 0 12px var(--orb-glow);
 }
-.github-detail-back {
-  color: var(--orb-secondary);
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  transition: color 150ms ease;
-}
-.github-detail-back:hover { color: var(--orb-ice); }
-.github-detail-header, .github-repository-header, .github-file-content {
+.github-file-content {
   position: relative;
   overflow: hidden;
   border: 1px solid var(--orb-border);
   border-radius: 12px;
   background: var(--orb-panel);
   box-shadow: var(--orb-card-shadow);
-}
-.github-detail-header::before, .github-repository-header::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background: linear-gradient(90deg, var(--orb-cobalt), var(--orb-cyan), transparent);
-}
-.github-detail-header, .github-repository-header { padding: clamp(1.35rem, 4vw, 2.25rem); }
-.github-file-bar {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  color: var(--orb-muted);
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-}
-.github-file-bar > :first-child { color: var(--orb-ice); }
-.github-file-bar .github-badge, .github-file-bar .orbital-status-pill { margin-left: auto; }
-.github-detail-title {
-  color: var(--orb-text);
-  font-size: clamp(1.75rem, 4vw, 2.7rem);
-  font-weight: 700;
-  line-height: 1.12;
-  letter-spacing: -0.03em;
-}
-.github-detail-description {
-  max-width: 52rem;
-  margin-top: 1rem;
-  color: var(--orb-secondary);
-  font-size: 1rem;
-  line-height: 1.65;
-}
-.github-detail-meta {
-  color: var(--orb-secondary);
-  font-family: var(--font-mono);
-}
-.github-detail-meta svg { color: var(--orb-ice); }
-.github-file-content > .github-file-bar {
-  border-bottom: 1px solid var(--orb-border);
-  padding: 0.75rem 1.1rem;
-  background: var(--orb-recessed);
 }
 
 .github-markdown { color: var(--orb-text); }
@@ -1354,38 +688,6 @@
 .github-markdown th, .github-markdown td { border: 1px solid var(--orb-border); padding: 0.55rem 0.75rem; text-align: left; }
 .github-markdown th { background: var(--orb-recessed); color: var(--orb-text); font-weight: 600; }
 
-.github-detail-aside {
-  border: 1px solid var(--orb-border);
-  border-radius: 12px;
-  background: var(--orb-panel);
-  padding: 1.1rem;
-  box-shadow: var(--orb-card-shadow);
-}
-.github-detail-aside h2 {
-  border-bottom: 1px solid var(--orb-border);
-  padding-bottom: 0.6rem;
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--orb-text);
-}
-.github-detail-aside dt {
-  color: var(--orb-muted);
-  font-family: var(--font-mono);
-  font-size: 0.65rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-}
-.github-detail-aside dd {
-  margin-top: 0.2rem;
-  color: var(--orb-text);
-  font-size: 0.9rem;
-  font-weight: 600;
-}
-
 .github-back-to-top {
   border: 1px solid var(--orb-border);
   border-radius: 999px;
@@ -1398,22 +700,6 @@
   background: var(--orb-elevated);
   color: var(--orb-ice);
 }
-
-.github-pagination-card {
-  display: block;
-  border: 1px solid var(--orb-border);
-  border-radius: 12px;
-  background: var(--orb-panel);
-  color: var(--orb-text);
-  box-shadow: var(--orb-card-shadow);
-  transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
-}
-.github-pagination-card:hover {
-  transform: translateY(-2px);
-  border-color: var(--orb-rim);
-  box-shadow: var(--orb-card-shadow-hover);
-}
-.github-pagination-title { color: var(--orb-ice); }
 .mermaid-diagram svg { max-width: none; height: auto; }
 
 /* ==========================================================================
@@ -1590,40 +876,7 @@
 }
 
 @media (max-width: 767px) {
-  .github-readme-body { border-radius: 12px; }
-  .github-readme-tab { display: none; }
-  .orbital-section-tag { display: none; }
-  .github-footer-inner {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-    padding: 1.25rem 1rem;
-  }
-  .github-footer-brand { min-width: 0; flex-shrink: 1; }
-  .github-footer-brand span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .github-footer-links { justify-content: flex-end; gap: 0.5rem; }
-  .github-footer-links a {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 2.1rem;
-    height: 2.1rem;
-    padding: 0;
-  }
-  .github-footer-link-label { display: none; }
-  :is(#projects, #blogs) .github-section-heading {
-    gap: 0.55rem;
-    margin-bottom: 0.65rem;
-    padding-bottom: 0.5rem;
-  }
-  :is(#projects, #blogs) .github-section-heading p { display: none; }
-  :is(#projects, #blogs) .github-section-icon { width: 30px; height: 30px; }
-  .github-article-card { gap: 0.65rem; padding: 0.65rem 0.8rem; }
-  .github-article-card h3 { font-size: 0.94rem; margin-bottom: 0.22rem; }
-  .github-article-card .github-badge { padding: 0; border: 0; background: transparent; }
-  .github-activity-title { margin-bottom: 0.6rem; }
-  .github-month-divider, .github-activity-event-icon, .github-activity-timeline::before, .github-experience-item::before {
+  .github-activity-event-icon, .github-activity-timeline::before, .github-experience-item::before {
     display: none;
   }
   .github-activity-timeline { display: block; margin-top: 0; }
@@ -1632,41 +885,13 @@
   .github-experience-item + .github-experience-item { border-top: 1px solid var(--orb-border); }
   .github-experience-item:hover { transform: none; }
   .github-experience-item h3 { font-size: 0.92rem; }
-  .github-experience-toggle {
-    display: flex;
-    width: 100%;
-    min-height: 44px;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.6rem;
-    padding: 0.65rem 0.8rem;
-    text-align: left;
-  }
-  .github-experience-toggle svg { flex-shrink: 0; color: var(--orb-muted); }
-  .github-experience-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
-  .github-experience-details { padding: 0 0.8rem 0.8rem; }
 }
 
 /* ==========================================================================
    Strength Marquee & View-Transition Theme Reveal
    ========================================================================== */
 @layer components {
-  .strength-marquee {
-    overflow: hidden;
-    mask-image: linear-gradient(to right, transparent, black 7%, black 93%, transparent);
-    -webkit-mask-image: linear-gradient(to right, transparent, black 7%, black 93%, transparent);
-  }
-  .strength-marquee-track {
-    display: flex;
-    width: max-content;
-    animation: strengths-scroll 26s linear infinite;
-  }
-  .strength-marquee:hover .strength-marquee-track { animation-play-state: paused; }
-  @keyframes strengths-scroll {
-    to { transform: translateX(-50%); }
-  }
   @media (prefers-reduced-motion: reduce) {
-    .strength-marquee-track { animation: none; }
     ::view-transition-group(root),
     ::view-transition-image-pair(root) { animation-duration: 0.01ms !important; }
   }
@@ -1694,79 +919,12 @@
   --brand-tile-4: #2563eb;
 }
 
-.identity-switch {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  letter-spacing: inherit;
-  line-height: inherit;
-  text-align: inherit;
-  cursor: pointer;
-  outline: none;
-  transition: color 160ms ease, text-shadow 160ms ease;
-}
-
-.identity-switch:hover {
-  color: var(--orb-ice);
-  text-shadow: 0 0 18px var(--orb-glow);
-}
-
-.identity-switch:focus-visible {
-  outline: 2px solid var(--orb-cobalt);
-  outline-offset: 3px;
-  border-radius: 4px;
-}
-
-.identity-switch-hint {
-  flex-shrink: 0;
-  opacity: 0.35;
-  transform: translateX(0);
-  color: var(--orb-ice);
-  transition: opacity 160ms ease, transform 160ms ease;
-}
-
-.identity-switch:hover .identity-switch-hint,
-.identity-switch:focus-visible .identity-switch-hint {
-  opacity: 0.9;
-  transform: translateX(0);
-}
-
-.github-wordmark-brand {
-  display: inline-flex;
-  align-items: center;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  cursor: pointer;
-  outline: none;
-}
-
-.github-wordmark-brand:focus-visible {
-  outline: 2px solid var(--orb-cobalt);
-  outline-offset: 3px;
-}
-
 .github-theme-toggle:disabled {
   opacity: 0.55;
   cursor: not-allowed;
 }
 
 /* ───────── Art gallery ───────── */
-.art-showcase { display: grid; grid-template-columns: minmax(0, 1fr) 13rem; gap: 1rem; align-items: stretch; }
-.art-stage {
-  position: relative; overflow: hidden; aspect-ratio: 16 / 10; border-radius: 1rem;
-  background: var(--orb-recessed); border: 1px solid var(--orb-border); box-shadow: var(--orb-card-shadow);
-}
-.art-stage-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
-.art-skeleton { animation: art-pulse 1.6s ease-in-out infinite; }
-@keyframes art-pulse { 50% { opacity: 0.55; } }
 .art-note {
   padding: 1.5rem; border: 1px dashed var(--orb-border-strong); border-radius: 0.9rem;
   color: var(--orb-muted); font-size: 0.85rem; text-align: center; margin-bottom: 1rem;
@@ -1776,46 +934,6 @@
   padding: 0.18rem 0.5rem; border-radius: 999px; font: 600 0.62rem/1.4 var(--font-mono, monospace); letter-spacing: 0.06em;
   color: #fff; background: rgba(15, 23, 42, 0.72); backdrop-filter: blur(6px);
 }
-.art-caption {
-  position: absolute; inset: auto 0 0 0; z-index: 2; display: flex; align-items: flex-end; justify-content: space-between; gap: 0.75rem;
-  padding: 2.2rem 0.9rem 0.8rem; color: #fff; background: linear-gradient(to top, rgba(8, 12, 24, 0.82), transparent);
-}
-.art-caption-title { margin-top: 0.3rem; font-weight: 600; font-size: 0.95rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.art-controls { display: flex; align-items: center; gap: 0.3rem; flex-shrink: 0; }
-.art-counter { margin-right: 0.3rem; font: 500 0.7rem var(--font-mono, monospace); opacity: 0.8; }
-.art-controls button {
-  display: grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 999px; color: #fff;
-  background: rgba(255, 255, 255, 0.14); transition: background 0.15s;
-}
-.art-controls button:hover { background: rgba(255, 255, 255, 0.28); }
-.art-progress {
-  position: absolute; left: 0; bottom: 0; z-index: 3; height: 3px; width: 100%; transform-origin: left;
-  background: var(--orb-cobalt); animation-name: art-progress; animation-timing-function: linear; animation-fill-mode: forwards;
-}
-@keyframes art-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-.art-side { display: flex; flex-direction: column; gap: 0.6rem; min-width: 0; }
-.art-side-label { font: 600 0.68rem var(--font-mono, monospace); letter-spacing: 0.08em; text-transform: uppercase; color: var(--orb-muted); }
-.art-upnext { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
-.art-thumb {
-  aspect-ratio: 1; overflow: hidden; border-radius: 0.7rem; border: 1px solid var(--orb-border); background: var(--orb-recessed);
-  transition: box-shadow 0.2s, transform 0.2s;
-}
-.art-thumb:hover { box-shadow: var(--orb-card-shadow-hover); transform: translateY(-2px); }
-.art-thumb img { width: 100%; height: 100%; object-fit: cover; }
-.art-more {
-  margin-top: auto; display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; padding: 0.65rem 1rem;
-  border-radius: 0.75rem; font-weight: 600; font-size: 0.85rem; color: var(--orb-ice); background: var(--orb-soft);
-  border: 1px solid var(--orb-rim); transition: box-shadow 0.2s, transform 0.2s;
-}
-.art-more:hover { box-shadow: var(--orb-card-shadow-hover); transform: translateY(-1px); }
-@media (max-width: 720px) {
-  .art-showcase { grid-template-columns: 1fr; }
-  .art-upnext { grid-template-columns: repeat(4, 1fr); }
-  .art-more { margin-top: 0; }
-}
-
-.art-page-title { font-size: 1.9rem; font-weight: 700; letter-spacing: -0.03em; color: var(--orb-text); }
-.art-page-sub { margin-top: 0.25rem; color: var(--orb-muted); font-size: 0.9rem; }
 .art-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.25rem; }
 .art-chip {
   display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.75rem; padding: 0.4rem 0.8rem;
@@ -1858,7 +976,6 @@
 .art-lb-next { right: 0.9rem; top: 50%; transform: translateY(-50%); }
 @media (max-width: 720px) { .art-lb-prev, .art-lb-next { top: auto; bottom: 0.9rem; transform: none; } }
 @media (prefers-reduced-motion: reduce) {
-  .art-progress, .art-skeleton { animation: none; }
   .art-card { transition: none; }
   .art-card:hover { transform: none; }
 }
