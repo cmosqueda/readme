@@ -757,7 +757,19 @@
   text-decoration: none;
 }
 
-.art-chip[aria-pressed="true"],
+.art-chip[aria-pressed="true"] {
+  --glass-base: #1744ba;
+  --glass-glint: #85bdff55;
+  --glass-edge: #619af4;
+  --glass-highlight: #dcecff9e;
+  --glass-rim: #7fb9ff40;
+  color: #fff;
+}
+.art-chip[aria-pressed="true"]:hover {
+  border-color: var(--glass-edge);
+  background-color: #16389c;
+  color: #fff;
+}
 
 :is(.editorial-theme, .portfolio-rail-toggle, .portfolio-menu-toggle) {
   border: 0;
