@@ -9,7 +9,7 @@ tags:
   - "Software Engineering"
   - "Scaling Solutions"
   - "System Architecture"
-draft: false
+draft: true
 ---
 
 ## What is system design?
