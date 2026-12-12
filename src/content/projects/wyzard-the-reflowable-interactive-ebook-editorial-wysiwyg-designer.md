@@ -23,7 +23,7 @@ details:
     value: "Reflowable"
   - label: "Export Formats"
     value: "Web HTML5 & EPUB 3"
-order: 1
+order: 0
 draft: false
 ---
 

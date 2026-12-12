@@ -1,12 +1,18 @@
 ---
-id: "qe-02"
 title: "QuickEase 2.0"
 category: "EdTech • AI Validation"
 role: "QA Lead & Product Research Support"
 status: "Stable"
 description: "I led quality validation for an AI study helper. Our team scored 77.95 on the System Usability Scale and resolved four usability bottlenecks in the AI feedback loop."
-tools: ["Gemini 2.5/2.0", "AHP", "Postman", "Jest"]
-workflow: ["ISO/IEC 25010", "SUS Testing", "AHP Framework"]
+tools:
+  - "Gemini 2.5/2.0"
+  - "AHP"
+  - "Postman"
+  - "Jest"
+workflow:
+  - "ISO/IEC 25010"
+  - "SUS Testing"
+  - "AHP Framework"
 details:
   - label: "AHP Top Model"
     value: "Gemini 2.5 Flash"
@@ -16,7 +22,8 @@ details:
     value: "77.95"
   - label: "Test Coverage"
     value: "Iterative/Regression"
-order: 0
+order: 1
+draft: false
 ---
 
 # Problem & Quality Strategy
