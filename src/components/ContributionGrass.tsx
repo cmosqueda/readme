@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Moon, Sun } from "lucide-react";
 import { useMediaQuery } from "../lib/useMediaQuery";
+import "./ContributionGrass.css";
 
 type ContributionDay = { contributionCount: number; date: string; weekday: number };
 type ContributionCalendar = { totalContributions: number; weeks: Array<{ contributionDays: ContributionDay[] }> };

@@ -86,13 +86,3 @@ export const artEmbedUrl = (item: ArtItem) => `https://drive.google.com/file/d/$
 export const artOriginalUrl = (item: ArtItem) => `https://drive.google.com/file/d/${item.id}/view`;
 
 export const categoryLabel = (category: string) => category.replace(/[-_]/g, " ");
-
-export function shuffleIndexes(length: number, avoidFirst?: number): number[] {
-  const order = Array.from({ length }, (_, index) => index);
-  for (let i = order.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [order[i], order[j]] = [order[j], order[i]];
-  }
-  if (length > 1 && order[0] === avoidFirst) [order[0], order[1]] = [order[1], order[0]];
-  return order;
-}

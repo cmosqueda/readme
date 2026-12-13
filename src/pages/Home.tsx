@@ -1,8 +1,6 @@
 import { useEffect, useLayoutEffect } from "react";
 import { Link, useLocation, useNavigationType } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
-import { gsap } from "gsap";
-import { ScrollToPlugin } from "gsap/ScrollToPlugin";
 import ProjectsSection from "../components/ProjectsSection";
 import BlogSection from "../components/BlogSection";
 import ExperienceSection from "../components/ExperienceSection";
@@ -13,8 +11,6 @@ import StatusBadge from "../components/StatusBadge";
 import PortfolioNavigation from "../components/PortfolioNavigation";
 import { personas } from "../data/identity";
 import { setPageSeo } from "../lib/seo";
-
-gsap.registerPlugin(ScrollToPlugin);
 
 export default function Home() {
   const { hash, key, state } = useLocation();
@@ -29,24 +25,63 @@ export default function Home() {
   }, []);
 
   useLayoutEffect(() => {
+    const navigation = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+    const scrollKey = () => `portfolio-scroll:${window.location.pathname}${window.location.search}`;
+    if (navigation?.type === "reload" && !window.location.hash) {
+      try {
+        const key = scrollKey();
+        const savedScroll = Number.parseFloat(sessionStorage.getItem(key) ?? "");
+        sessionStorage.removeItem(key);
+        if (Number.isFinite(savedScroll)) {
+          const root = document.documentElement;
+          const overflowAnchor = root.style.overflowAnchor;
+          // Font layout can otherwise shift the saved position before the first paint.
+          root.style.overflowAnchor = "none";
+          window.scrollTo({ top: savedScroll, behavior: "instant" });
+          void document.fonts.ready.then(() => {
+            requestAnimationFrame(() => { root.style.overflowAnchor = overflowAnchor; });
+          });
+        }
+      } catch { /* Session storage can be disabled. */ }
+    }
+
+    function saveScroll() {
+      try {
+        sessionStorage.setItem(scrollKey(), String(window.scrollY));
+      } catch { /* Session storage can be disabled. */ }
+    }
+
+    window.addEventListener("pagehide", saveScroll);
+    return () => window.removeEventListener("pagehide", saveScroll);
+  }, []);
+
+  useLayoutEffect(() => {
     const target = document.getElementById(hash.slice(1));
     if (target) {
       if (navigationType !== "POP" && state?.scroll && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
         target.focus({ preventScroll: true });
         const menu = document.querySelector(".portfolio-rail-nav");
         const closing = menu instanceof HTMLElement && menu.inert && menu.offsetHeight > 0;
-        const tween = gsap.to(window, {
-          delay: closing ? .32 : 0,
-          duration: .62,
-          ease: "power3.inOut",
-          overwrite: "auto",
-          scrollTo: {
-            y: target,
-            offsetY: parseFloat(getComputedStyle(target).scrollMarginTop) || 0,
-            autoKill: true,
+        const readyAt = performance.now() + (closing ? 320 : 0);
+        const remainingDelay = () => Math.max(0, readyAt - performance.now());
+        let cancelled = false;
+        let stopScroll: (() => void) | undefined;
+
+        void import("../lib/animateSectionScroll").then(
+          ({ animateSectionScroll }) => {
+            if (!cancelled) stopScroll = animateSectionScroll(target, remainingDelay() / 1000);
           },
-        });
-        return () => { tween.kill(); };
+          () => {
+            if (cancelled) return;
+            const timeout = window.setTimeout(() => target.scrollIntoView({ behavior: "instant" }), remainingDelay());
+            stopScroll = () => window.clearTimeout(timeout);
+          },
+        );
+
+        return () => {
+          cancelled = true;
+          stopScroll?.();
+        };
       }
       target.scrollIntoView({ behavior: "instant" });
       if (navigationType !== "POP") target.focus({ preventScroll: true });

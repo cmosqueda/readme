@@ -8,7 +8,6 @@ export type PersonaContextValue = {
   identity: Persona;
   theme: Theme;
   personaLocked: boolean;
-  togglePersona: () => void;
   toggleTheme: () => void;
 };
 

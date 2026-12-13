@@ -1,7 +1,8 @@
-import { memo, useState } from "react";
+import { lazy, memo, Suspense, useState } from "react";
 import { useProfileStatus, type ProfileStatus } from "../data/status";
-import StatusTicketModal from "./StatusTicketModal";
 import { renderStatusIcon } from "../lib/statusIcons";
+
+const StatusTicketModal = lazy(() => import("./StatusTicketModal"));
 
 interface StatusBadgeProps {
   customStatus?: ProfileStatus;
@@ -37,7 +38,11 @@ export default memo(function StatusBadge({ customStatus, className = "", disable
       >
         {content}
       </button>
-      <StatusTicketModal open={ticketModalOpen} onClose={() => setTicketModalOpen(false)} />
+      {ticketModalOpen && (
+        <Suspense fallback={null}>
+          <StatusTicketModal open onClose={() => setTicketModalOpen(false)} />
+        </Suspense>
+      )}
     </>
   );
 });

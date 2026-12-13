@@ -59,16 +59,6 @@ export const personas: Record<PersonaId, Persona> = {
   },
 };
 
-export function isPersonaId(value: string | null | undefined): value is PersonaId {
-  return value === "christine" || value === "rocket";
-}
-
-export function parsePersona(value: string | null | undefined): PersonaId | null {
-  if (isPersonaId(value)) return value;
-  if (value === "rocket-puncher") return "rocket";
-  return null;
-}
-
 export const summaryTags: { iconKey: IconKey; label: string }[] = [
   { iconKey: "search", label: "User Research" },
   { iconKey: "network", label: "Workflow Design" },

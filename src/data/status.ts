@@ -42,16 +42,6 @@ export function saveStoredStatus(status: ProfileStatus) {
   }
 }
 
-export function clearStoredStatus() {
-  if (typeof window === "undefined") return;
-  try {
-    window.localStorage.removeItem(STORAGE_KEY);
-    window.dispatchEvent(new CustomEvent(EVENT_KEY, { detail: defaultStatus }));
-  } catch {
-    // Ignore localStorage write failures
-  }
-}
-
 export function useProfileStatus(): [ProfileStatus, (next: ProfileStatus) => void] {
   const [status, setStatus] = useState<ProfileStatus>(getStoredStatus);
 

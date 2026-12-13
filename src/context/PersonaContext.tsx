@@ -1,5 +1,5 @@
 import { useCallback, useLayoutEffect, useMemo, useState, type ReactNode } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import { personas } from "../data/identity";
 import { runViewTransition } from "../lib/viewTransition";
 import { PersonaContext, type PersonaContextValue, type Theme } from "./persona";
@@ -17,7 +17,6 @@ function getInitialPreferredTheme(): Theme {
 export function PersonaProvider({ children }: { children: ReactNode }) {
   const [preferredTheme, setPreferredTheme] = useState<Theme>(getInitialPreferredTheme);
   const { pathname } = useLocation();
-  const navigate = useNavigate();
   const inGame = pathname.toLowerCase().split("/")[1] === "rocket-puncher";
   const persona = inGame ? "rocket" : "christine";
   const theme = inGame ? "dark" : preferredTheme;
@@ -32,10 +31,6 @@ export function PersonaProvider({ children }: { children: ReactNode }) {
     );
   }, [identity, inGame, persona, theme]);
 
-  const togglePersona = useCallback(() => {
-    void navigate(inGame ? "/" : "/rocket-puncher");
-  }, [inGame, navigate]);
-
   const toggleTheme = useCallback(() => {
     if (inGame) return;
     const next = preferredTheme === "dark" ? "light" : "dark";
@@ -48,8 +43,8 @@ export function PersonaProvider({ children }: { children: ReactNode }) {
   }, [inGame, preferredTheme]);
 
   const value = useMemo<PersonaContextValue>(() => ({
-    persona, identity, theme, personaLocked: inGame, togglePersona, toggleTheme,
-  }), [persona, identity, theme, inGame, togglePersona, toggleTheme]);
+    persona, identity, theme, personaLocked: inGame, toggleTheme,
+  }), [persona, identity, theme, inGame, toggleTheme]);
 
   return <PersonaContext.Provider value={value}>{children}</PersonaContext.Provider>;
 }

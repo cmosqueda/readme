@@ -290,16 +290,6 @@
   .portfolio-rail[data-collapsed="true"] .portfolio-rail-profile { display: none; }
 }
 
-@media not ((min-width: 35rem) and (orientation: landscape)) {
-  .portfolio-rail {
-    position: fixed;
-    top: var(--portfolio-rail-top);
-    right: max(.55rem, env(safe-area-inset-right));
-    left: max(.55rem, env(safe-area-inset-left));
-    margin: 0;
-  }
-  .editorial-intro-space { height: calc(clamp(17rem, 56vw, 21rem) + env(safe-area-inset-top)); }
-}
 @media (max-height: 32rem) and (min-width: 35rem) and (orientation: landscape) {
   .portfolio-rail-profile { display: none; }
 }
@@ -319,6 +309,12 @@
     radial-gradient(ellipse at 73% 32%, #234876, transparent 57%),
     linear-gradient(108deg, #070e20, #0d1d38 80%, #142749);
   mask-image: linear-gradient(#000 64%, transparent);
+}
+@media not ((min-width: 35rem) and (orientation: landscape)) {
+  .editorial-home .editorial-intro-space {
+    height: clamp(9rem, 30vw, 13rem);
+    mask-image: linear-gradient(#000 84%, transparent);
+  }
 }
 :root[data-theme="light"] .editorial-intro-space {
   background:
