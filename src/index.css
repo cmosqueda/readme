@@ -42,52 +42,12 @@
     --orb-card-shadow-hover: 0 14px 30px -10px rgba(37, 99, 235, 0.16), 0 0 0 1px var(--orb-rim);
 
     /* ---- Compatibility & semantic aliases ---- */
-    --md-primary: var(--orb-cobalt);
-    --md-on-primary: #ffffff;
-    --md-primary-container: var(--orb-soft);
-    --md-on-primary-container: var(--orb-ice);
-    --md-secondary: var(--orb-secondary);
-    --md-on-secondary-container: var(--orb-text);
-    --md-surface: var(--orb-void);
-    --md-surface-dim: var(--orb-recessed);
-    --md-surface-bright: var(--orb-panel);
-    --md-surface-container-lowest: var(--orb-panel);
-    --md-surface-container-low: var(--orb-panel);
-    --md-surface-container: var(--orb-elevated);
-    --md-surface-container-high: var(--orb-recessed);
-    --md-surface-container-highest: var(--orb-recessed);
-    --md-on-surface: var(--orb-text);
-    --md-on-surface-variant: var(--orb-secondary);
-    --md-outline: var(--orb-border-strong);
-    --md-outline-variant: var(--orb-border);
-    --md-scrim: #02060e;
-    --md-shadow: 15 23 42;
-    --md-state-hover: 4.5%;
-    --md-state-focus: 8%;
-    --md-state-press: 10%;
-
-    --md-shape-xs: 4px;
-    --md-shape-sm: 8px;
-    --md-shape-md: 12px;
-    --md-shape-lg: 16px;
-    --md-shape-xl: 28px;
-    --md-shape-full: 999px;
-
-    --md-elevation-1: var(--orb-card-shadow);
-    --md-elevation-2: var(--orb-card-shadow);
-    --md-elevation-3: var(--orb-card-shadow-hover);
-    --md-elevation-4: 0 24px 64px rgba(15, 23, 42, 0.22);
-
     --gh-canvas: var(--orb-panel);
     --gh-subtle: var(--orb-recessed);
     --gh-border: var(--orb-border);
     --gh-text: var(--orb-text);
     --gh-muted: var(--orb-secondary);
     --gh-link: var(--orb-ice);
-    --gh-accent: var(--orb-cobalt);
-    --gh-btn-green: var(--orb-cobalt);
-    --gh-btn-green-hover: #1d4ed8;
-    --gh-btn-green-text: #ffffff;
     --gh-danger: #dc2626;
     --gh-success: var(--orb-live);
     --gh-attention: #d97706;
@@ -130,11 +90,6 @@
     --orb-card-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.04);
     --orb-card-shadow-hover: 0 18px 40px -12px rgba(2, 6, 23, 0.85), 0 0 0 1px var(--orb-rim), 0 0 24px -6px rgba(59, 130, 246, 0.28);
 
-    --md-scrim: #000000;
-    --md-shadow: 0 0 0;
-
-    --gh-btn-green: var(--orb-cobalt);
-    --gh-btn-green-hover: #2563eb;
     --gh-danger: #f87171;
     --gh-success: var(--orb-live);
     --gh-attention: #fbbf24;
@@ -216,13 +171,9 @@
   mask-image: radial-gradient(ellipse at 50% 45%, transparent 35%, black 100%);
   -webkit-mask-image: radial-gradient(ellipse at 50% 45%, transparent 35%, black 100%);
 }
-.portfolio-section:not(#contact) { padding-inline: clamp(1rem, 3vw, 1.5rem); }
-.portfolio-section { scroll-margin-top: calc(var(--portfolio-header-height) + env(safe-area-inset-top) + 1rem); }
-.portfolio-section:focus { outline: none; }
-.portfolio-section + .portfolio-section { margin-top: clamp(2.75rem, 6vw, 5.5rem); }
 
 /* ==========================================================================
-   Sidebar, Avatar Orbit & Strength Marquee
+   Shared Buttons & Muted Text
    ========================================================================== */
 
 .github-muted { color: var(--orb-secondary) !important; }
@@ -436,10 +387,6 @@
 .github-experience-item h3 { color: var(--orb-text); font-size: 0.98rem; font-weight: 700; }
 .github-experience-item p { margin-top: 0.35rem; color: var(--orb-secondary); font-size: 0.84rem; }
 .github-experience-item time { color: var(--orb-ice); font-family: var(--font-mono); font-size: 0.72rem; }
-
-/* ==========================================================================
-   Footer
-   ========================================================================== */
 
 /* ==========================================================================
    Detail Routes (Blogs & Case Studies)
@@ -746,7 +693,7 @@
 }
 
 /* ==========================================================================
-   Strength Marquee & View-Transition Theme Reveal
+   View-Transition Theme Reveal
    ========================================================================== */
 @layer components {
   @media (prefers-reduced-motion: reduce) {

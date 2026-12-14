@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { Link } from "react-router-dom";
 import { BookOpen, BriefcaseBusiness, FolderGit2, Mail, Menu, Palette, PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
 import { personas } from "../data/identity";
@@ -20,6 +21,7 @@ export default function PortfolioNavigation() {
   const [collapsed, setCollapsed] = useState(false);
   const landscape = useMediaQuery("(min-width: 35rem) and (orientation: landscape)");
   const menuButton = useRef<HTMLButtonElement>(null);
+  const rail = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const targets = [...links].reverse()
@@ -51,8 +53,32 @@ export default function PortfolioNavigation() {
     };
   }, []);
 
+  // The page takes its new layout once; only the rail's width and the text columns' offset animate.
+  // Transitioning the grid columns instead would reflow the whole page on every frame.
+  const toggleSidebar = () => {
+    const panel = rail.current;
+    const columns = [...(panel?.parentElement?.querySelectorAll<HTMLElement>(".portfolio-content .editorial-container") ?? [])];
+    if (!panel || !columns.length) return;
+    const center = () => {
+      const { left, width } = columns[0].getBoundingClientRect();
+      return left + width / 2;
+    };
+    // Measure before cancelling, so a second click continues from where the motion is.
+    const fromWidth = panel.getBoundingClientRect().width;
+    const fromCenter = center();
+    [panel, ...columns].forEach((element) => element.getAnimations().forEach((animation) => animation.cancel()));
+    flushSync(() => setCollapsed((value) => !value));
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const timing = { duration: 340, easing: "cubic-bezier(.23, .88, .3, 1)" };
+    panel.animate([{ width: `${fromWidth}px` }, { width: `${panel.getBoundingClientRect().width}px` }], timing);
+    const offset = fromCenter - center();
+    columns.forEach((column) => column.animate([{ transform: `translateX(${offset}px)` }, { transform: "none" }], timing));
+  };
+
   return (
     <header
+      ref={rail}
       className="portfolio-rail"
       data-collapsed={collapsed}
       onKeyDown={(event) => {
@@ -74,7 +100,7 @@ export default function PortfolioNavigation() {
             aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
             aria-expanded={!collapsed}
             aria-controls="portfolio-section-links"
-            onClick={() => setCollapsed((value) => !value)}
+            onClick={toggleSidebar}
           >
             {collapsed ? <PanelLeftOpen size={19} aria-hidden="true" /> : <PanelLeftClose size={19} aria-hidden="true" />}
           </button>

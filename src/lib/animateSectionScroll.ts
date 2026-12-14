@@ -3,9 +3,8 @@ import { ScrollToPlugin } from "gsap/ScrollToPlugin";
 
 gsap.registerPlugin(ScrollToPlugin);
 
-export function animateSectionScroll(target: HTMLElement, delay: number) {
+export function animateSectionScroll(target: HTMLElement) {
   const tween = gsap.to(window, {
-    delay,
     duration: .62,
     ease: "power3.inOut",
     overwrite: "auto",

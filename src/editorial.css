@@ -104,7 +104,6 @@
 }
 .portfolio-content :is(.editorial-intro, .editorial-section) { scroll-margin-top: var(--portfolio-anchor-offset); }
 .portfolio-rail {
-  --rail-tint: #e9f2fbd4;
   position: sticky;
   top: var(--portfolio-rail-top);
   z-index: 20;
@@ -112,29 +111,9 @@
   padding: .24rem .65rem;
   border: 1px solid var(--glass-edge);
   border-radius: 1.3rem;
+  /* Opaque on purpose: a backdrop blur here is recomputed on every canvas frame and scroll. */
   background: linear-gradient(145deg, var(--glass-glint), transparent 56%), var(--glass-base);
-  box-shadow:
-    inset 0 2px 1px var(--glass-highlight),
-    inset 0 0 0 3px var(--glass-rim),
-    inset 0 -1px 2px var(--glass-edge),
-    0 .35rem 1rem var(--glass-shadow);
-}
-:root[data-theme="dark"] .portfolio-rail {
-  --rail-tint: #0b1627be;
-}
-@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .portfolio-rail {
-    background-color: var(--rail-tint);
-    -webkit-backdrop-filter: blur(9px);
-    backdrop-filter: blur(9px);
-  }
-}
-@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
-  .portfolio-rail {
-    background-color: var(--glass-base);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
+  box-shadow: inset 0 1px 1px var(--glass-highlight), 0 .25rem .75rem var(--glass-shadow);
 }
 .portfolio-rail-top {
   display: flex;
@@ -163,17 +142,26 @@
   color: var(--ink);
 }
 .portfolio-menu-toggle[aria-expanded="true"] { color: var(--accent); }
+/* The mobile menu overlays the page and animates only opacity/transform, so opening it causes no reflow. */
 .portfolio-rail-nav {
-  display: grid;
-  grid-template-rows: 0fr;
-  transition: grid-template-rows .3s cubic-bezier(.23, .88, .3, 1);
+  position: absolute;
+  inset: calc(100% + .35rem) 0 auto;
+  border: 1px solid var(--glass-edge);
+  border-radius: 1.1rem;
+  background: var(--glass-base);
+  box-shadow: 0 .5rem 1rem var(--glass-shadow);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-.4rem);
+  transition: opacity .18s ease, transform .18s ease, visibility .18s;
 }
-.portfolio-rail-nav[data-expanded="true"] { grid-template-rows: 1fr; }
-.portfolio-nav-links { display: grid; min-height: 0; overflow: hidden; }
-.portfolio-rail-nav[data-expanded="true"] .portfolio-nav-links {
-  max-height: calc(100dvh - var(--portfolio-rail-top) - 4.5rem - env(safe-area-inset-bottom));
+.portfolio-rail-nav[data-expanded="true"] { opacity: 1; visibility: visible; transform: none; }
+.portfolio-nav-links {
+  display: grid;
+  padding: .35rem .65rem;
+  max-height: calc(100dvh - var(--portfolio-rail-top) - 5rem - env(safe-area-inset-bottom));
   overflow-y: auto;
-  border-top: 1px solid var(--rule);
+  overscroll-behavior: contain;
 }
 .portfolio-rail-nav a {
   display: inline-flex;
@@ -201,20 +189,20 @@
     --portfolio-anchor-offset: 1rem;
     display: grid;
     grid-template-columns: clamp(11.5rem, 23vw, 17rem) minmax(0, 1fr);
-    transition: grid-template-columns .34s cubic-bezier(.23, .88, .3, 1);
+    overflow-x: clip;
   }
   .editorial-home:has(.portfolio-rail[data-collapsed="true"]) { grid-template-columns: 5.2rem minmax(0, 1fr); }
   .portfolio-rail {
     align-self: start;
     height: calc(100svh - var(--portfolio-rail-top) - max(.55rem, env(safe-area-inset-bottom)));
     margin-bottom: max(.55rem, env(safe-area-inset-bottom));
-    overflow-y: auto;
+    overflow: hidden auto;
     display: flex;
     flex-direction: column;
     padding: .55rem .55rem .75rem;
     border-radius: 1.5rem;
   }
-  .editorial-intro-space { margin-inline-start: -4rem; }
+  .editorial-intro-space { margin-inline-start: -12rem; } /* reaches under the rail while it resizes */
   .portfolio-rail-top {
     flex: none;
     flex-wrap: wrap;
@@ -263,18 +251,22 @@
   .portfolio-menu-toggle { display: none; }
   .portfolio-rail-nav,
   .portfolio-rail-nav[data-expanded="true"] {
-    grid-template-rows: 1fr;
+    position: static;
     flex: none;
     margin-block: .45rem 1rem;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    opacity: 1;
+    visibility: visible;
+    transform: none;
     transition: none;
   }
-  .portfolio-nav-links,
-  .portfolio-rail-nav[data-expanded="true"] .portfolio-nav-links {
-    display: grid;
+  .portfolio-nav-links {
     gap: .15rem;
     padding: 4px;
     max-height: none;
-    border-top: 0;
     overflow: clip;
   }
   .portfolio-rail-nav a {
@@ -295,8 +287,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .portfolio-rail-nav,
-  .editorial-home { transition: none; }
+  .portfolio-rail-nav { transition: none; }
 }
 
 .editorial-intro { padding-bottom: clamp(1.85rem, 5.5vw, 4rem); }

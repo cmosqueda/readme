@@ -7,11 +7,8 @@ const M3_EMPHASIZED = [0.2, 0, 0, 1] as const;
 const M3_DURATION_ICON = 200;
 
 type Props = {
-  className?: string;
+  className: string;
 };
-
-const defaultClassName =
-  "theme-toggle neo-card fixed right-5 top-5 z-[60] flex h-11 w-11 items-center justify-center rounded-full text-[color:var(--md-primary)] outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--md-primary)]";
 
 export default memo(function ThemeToggle({ className }: Props) {
   const { theme, toggleTheme, personaLocked } = usePersona();
@@ -25,7 +22,7 @@ export default memo(function ThemeToggle({ className }: Props) {
       type="button"
       onClick={toggleTheme}
       disabled={personaLocked}
-      className={`${className ?? defaultClassName} ${personaLocked ? "cursor-not-allowed opacity-60" : ""}`}
+      className={`${className} ${personaLocked ? "cursor-not-allowed opacity-60" : ""}`}
       aria-label={
         personaLocked
           ? "Rocket Puncher mode is locked to dark"

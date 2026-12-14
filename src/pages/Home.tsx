@@ -60,21 +60,16 @@ export default function Home() {
     if (target) {
       if (navigationType !== "POP" && state?.scroll && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
         target.focus({ preventScroll: true });
-        const menu = document.querySelector(".portfolio-rail-nav");
-        const closing = menu instanceof HTMLElement && menu.inert && menu.offsetHeight > 0;
-        const readyAt = performance.now() + (closing ? 320 : 0);
-        const remainingDelay = () => Math.max(0, readyAt - performance.now());
         let cancelled = false;
         let stopScroll: (() => void) | undefined;
 
         void import("../lib/animateSectionScroll").then(
           ({ animateSectionScroll }) => {
-            if (!cancelled) stopScroll = animateSectionScroll(target, remainingDelay() / 1000);
+            if (!cancelled) stopScroll = animateSectionScroll(target);
           },
           () => {
             if (cancelled) return;
-            const timeout = window.setTimeout(() => target.scrollIntoView({ behavior: "instant" }), remainingDelay());
-            stopScroll = () => window.clearTimeout(timeout);
+            target.scrollIntoView({ behavior: "instant" });
           },
         );
 
