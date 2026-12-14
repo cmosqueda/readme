@@ -144,7 +144,7 @@ export function pilotHeight(pilot: Pilot) {
   return pilot.boost > 0 ? Math.sin(pilot.boost / BOOST_TIME * Math.PI) * 13 : 0;
 }
 
-function walkable(x: number, y: number) {
+export function walkable(x: number, y: number) {
   const onFloor = Object.values(ROOM_POSITIONS).some((room) =>
     x >= room.x + .52 && y >= room.y + .6 && x <= room.x + 11.52 && y <= room.y + 8.57,
   ) || HALLWAYS.some((hall) => {

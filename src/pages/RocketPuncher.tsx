@@ -1,10 +1,13 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, Map as MapIcon, Maximize, Minimize, X, Zap } from "lucide-react";
+import { ArrowLeft, Map as MapIcon, Maximize, Minimize, Users, X, Zap } from "lucide-react";
+import CrewDialog, { type CrewView } from "../components/CrewDialog";
 import { RocketStationContent } from "../components/RocketInfoPanel";
 import { createPilot, DECKS, exhibitName, exhibitNear, findRoute, jumpPilot, MISSION_COUNT, reaches, roomAt, stepPilot, stopPilot, type Exhibit, type FlightDeckId, type Point } from "../game/flightDeck";
-import { createRoomRenderer, exhibitAt, project, ROOM_VIEW, worldFromScreen, type Camera } from "../game/room";
+import { createCrew, crewNear, stepCrew, type Npc } from "../game/crew";
+import { characterAt, createRoomRenderer, exhibitAt, project, ROOM_VIEW, worldFromScreen, type Camera } from "../game/room";
 import { setPageSeo } from "../lib/seo";
+import { GITHUB_LOGIN, loadCrew, type Crew } from "../lib/githubCrew";
 import { useMediaQuery } from "../lib/useMediaQuery";
 import "../components/RocketStation.css";
 import "./RocketPuncher.css";
@@ -47,7 +50,11 @@ export default function RocketPuncher() {
   const route = useRef<Route | null>(null);
   const wake = useRef(() => {});
   const returnFocus = useRef<HTMLElement | null>(null);
-  const activePanel = useRef<Exhibit | null>(null);
+  const activePanel = useRef<Exhibit | "crew" | null>(null);
+  const npcs = useRef<Npc[]>([]);
+  const [crew, setCrew] = useState<Crew | null>(null);
+  const [crewFailed, setCrewFailed] = useState(false);
+  const [crewView, setCrewView] = useState<CrewView | null>(null);
   const [deck, setDeck] = useState<FlightDeckId | undefined>("central");
   const [mapOpen, setMapOpen] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
@@ -72,20 +79,48 @@ export default function RocketPuncher() {
     return () => document.removeEventListener("fullscreenchange", onFullscreen);
   }, []);
 
-  const openPanel = useCallback((id: Exhibit) => {
-    if (activePanel.current) return;
+  useEffect(() => {
+    let live = true;
+    loadCrew().then((data) => {
+      if (!live) return;
+      npcs.current = createCrew(data.members);
+      setCrew(data);
+      wake.current();
+    }, () => live && setCrewFailed(true));
+    return () => { live = false; };
+  }, []);
+
+  // Freezes the ship while a dialog is open and remembers where focus was.
+  const pause = useCallback((id: Exhibit | "crew") => {
+    if (activePanel.current) return false;
     activePanel.current = id;
     returnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     route.current = null;
     held.current.clear();
     stopPilot(pilot.current);
+    wake.current();
+    return true;
+  }, []);
+
+  const resume = useCallback(() => {
+    activePanel.current = null;
+    returnFocus.current?.focus({ preventScroll: true });
+    returnFocus.current = null;
+    wake.current();
+  }, []);
+
+  const openCrew = useCallback((view: CrewView) => {
+    if (pause("crew")) setCrewView(view);
+  }, [pause]);
+
+  const openPanel = useCallback((id: Exhibit) => {
+    if (!pause(id)) return;
     if (!visited.current.has(id)) {
       visited.current.add(id);
       setLogs(visited.current.size);
     }
     setPanel(id);
-    wake.current();
-  }, []);
+  }, [pause]);
 
   const zoomAt = useCallback((factor: number, center: Point) => {
     const scene = canvas.current;
@@ -165,7 +200,10 @@ export default function RocketPuncher() {
           }
         }
       }
-      if (!activePanel.current) stepPilot(player, input, dt);
+      if (!activePanel.current) {
+        stepPilot(player, input, dt);
+        if (!reducedMotion) stepCrew(npcs.current, player, dt);
+      }
 
       const nextRoom = roomAt(player);
       if (nextRoom !== currentRoom.current) {
@@ -185,7 +223,7 @@ export default function RocketPuncher() {
       camera.current.y += (aim.y - camera.current.y) * blend;
       camera.current.zoom += (view.zoom - camera.current.zoom) * blend;
       const destination = route.current?.points.at(-1) ?? null;
-      render({ pilot: player, camera: camera.current, near: next, visited: visited.current, elapsed, target: destination, reduceMotion: reducedMotion });
+      render({ pilot: player, camera: camera.current, near: next, visited: visited.current, elapsed, target: destination, reduceMotion: reducedMotion, crew: npcs.current, captain: GITHUB_LOGIN });
 
       if (!reducedMotion || held.current.size || player.moving || (!activePanel.current && player.cooldown > 0) || route.current) schedule();
       else previous = null;
@@ -224,7 +262,9 @@ export default function RocketPuncher() {
         if (key === " ") jumpPilot(pilot.current);
         else {
           const exhibit = exhibitNear(pilot.current);
+          const neighbor = crewNear(npcs.current, pilot.current);
           if (exhibit) openPanel(exhibit);
+          else if (neighbor) openCrew({ login: neighbor.login });
         }
         schedule();
       }
@@ -256,7 +296,7 @@ export default function RocketPuncher() {
       window.removeEventListener("blur", pauseMovement);
       document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, [openPanel, reducedMotion, zoomAt]);
+  }, [openCrew, openPanel, reducedMotion, zoomAt]);
 
   function startTouch(event: ReactPointerEvent<HTMLCanvasElement>) {
     if (!touches.current.size) suppressClick.current = false;
@@ -287,14 +327,28 @@ export default function RocketPuncher() {
     touches.current.delete(event.pointerId);
   }
 
-  function selectAt(clientX: number, clientY: number) {
-    const scene = canvas.current;
-    if (!scene) return;
+  function scenePoint(scene: HTMLCanvasElement, clientX: number, clientY: number): Point {
     const bounds = scene.getBoundingClientRect();
-    const point = {
+    return {
       x: (clientX - bounds.left) * scene.width / bounds.width,
       y: (clientY - bounds.top) * scene.height / bounds.height,
     };
+  }
+
+  function loginAt(scene: HTMLCanvasElement, point: Point) {
+    const characters = [{ ...pilot.current, login: GITHUB_LOGIN }, ...npcs.current];
+    return characterAt(characters, point, camera.current, scene)?.login;
+  }
+
+  function selectAt(clientX: number, clientY: number) {
+    const scene = canvas.current;
+    if (!scene) return;
+    const point = scenePoint(scene, clientX, clientY);
+    const login = loginAt(scene, point);
+    if (login) {
+      openCrew({ login });
+      return;
+    }
     const exhibit = exhibitAt(point, camera.current, scene);
     if (exhibit && reaches(pilot.current, exhibit)) {
       openPanel(exhibit.id);
@@ -327,6 +381,12 @@ export default function RocketPuncher() {
             </div>
             <div className="flight-deck-hud-actions">
               <span className="flight-deck-logs">Logs {logs}/{MISSION_COUNT}</span>
+              <button type="button" className="flight-deck-button" onClick={(event) => {
+                if (event.detail) event.currentTarget.blur();
+                openCrew("roster");
+              }}>
+                <Users size={16} aria-hidden="true" /> Crew{crew && ` ${crew.members.length}`}
+              </button>
               <button type="button" className="flight-deck-button" aria-pressed={mapOpen} onClick={(event) => {
                 overview.current = !overview.current;
                 zoomView.current = { x: 0, y: 0, zoom: overview.current ? OVERVIEW_ZOOM : FOLLOW_ZOOM };
@@ -356,7 +416,13 @@ export default function RocketPuncher() {
             aria-label="Interactive spacecraft map"
             aria-describedby="flight-deck-controls"
             onPointerDown={startTouch}
-            onPointerMove={moveTouch}
+            onPointerMove={(event) => {
+              moveTouch(event);
+              if (event.pointerType === "mouse") {
+                const scene = event.currentTarget;
+                scene.style.cursor = loginAt(scene, scenePoint(scene, event.clientX, event.clientY)) ? "pointer" : "";
+              }
+            }}
             onPointerUp={endTouch}
             onPointerCancel={endTouch}
             onLostPointerCapture={endTouch}
@@ -379,7 +445,7 @@ export default function RocketPuncher() {
           </div>
         </div>
       </div>
-      <p id="flight-deck-controls" className="sr-only">Scroll or pinch to zoom. Tap or click to move. WASD or arrows move, Space jumps, and Enter opens a nearby terminal.</p>
+      <p id="flight-deck-controls" className="sr-only">Scroll or pinch to zoom. Tap or click to move, or select a character to see their ID card. WASD or arrows move, Space jumps, and Enter opens a nearby terminal or crew ID. The Crew button lists everyone.</p>
 
       <dialog
         ref={dialog}
@@ -387,11 +453,8 @@ export default function RocketPuncher() {
         aria-labelledby="flight-deck-exhibit"
         style={{ "--rp-station-accent": deck ? DECKS[deck].accent : "#60a5fa" } as CSSProperties}
         onClose={() => {
-          activePanel.current = null;
           setPanel(null);
-          returnFocus.current?.focus({ preventScroll: true });
-          returnFocus.current = null;
-          wake.current();
+          resume();
         }}
       >
         {panel && (
@@ -408,6 +471,13 @@ export default function RocketPuncher() {
           </>
         )}
       </dialog>
+
+      {crewView && (
+        <CrewDialog view={crewView} crew={crew} failed={crewFailed} onSelect={setCrewView} onClose={() => {
+          setCrewView(null);
+          resume();
+        }} />
+      )}
     </main>
   );
 }

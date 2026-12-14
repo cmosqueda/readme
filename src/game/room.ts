@@ -1,4 +1,5 @@
 import { DECKS, EXHIBITS, HALLWAYS, ROOM_POSITIONS, ROOM_SIZE, TANK, pilotHeight, stationDetails, type Exhibit, type Fixture, type FlightDeck, type FlightDeckId, type Pilot, type Point } from "./flightDeck";
+import { crewTint, RELATION_COLORS, type Npc } from "./crew";
 import { PALETTE } from "./palette";
 import { drawAstronaut, drawPixelText, drawSpaceBackdrop, measurePixelText } from "./sprites";
 
@@ -25,6 +26,16 @@ export function exhibitAt(point: Point, camera: Camera, view: ViewSize) {
     const dx = (point.x - view.width / 2) / camera.zoom + camera.x - foot.x;
     const dy = (point.y - view.height / 2) / camera.zoom + camera.y - foot.y;
     return Math.abs(dx) <= (item.width + item.depth) * 7 + 2 && dy >= -31 && dy <= 5;
+  });
+}
+
+/** The crew member or pilot under a screen point, frontmost first. */
+export function characterAt<T extends Point>(characters: T[], point: Point, camera: Camera, view: ViewSize): T | undefined {
+  return [...characters].sort((a, b) => b.x + b.y - a.x - a.y).find((character) => {
+    const foot = project(character.x, character.y);
+    const dx = (point.x - view.width / 2) / camera.zoom + camera.x - foot.x;
+    const dy = (point.y - view.height / 2) / camera.zoom + camera.y - foot.y;
+    return Math.abs(dx) <= 10 && dy >= -32 && dy <= 4;
   });
 }
 
@@ -282,6 +293,30 @@ function drawBanner(ctx: CanvasRenderingContext2D, deck: FlightDeck, point: Poin
   drawPixelText(ctx, label, x + 12, y + 4, suit.white);
 }
 
+function drawCrewMember(ctx: CanvasRenderingContext2D, npc: Npc, position: Point, elapsed: number) {
+  // Room actors are drawn inside a translated room layer, so use coordinates local to that room.
+  const foot = project(npc.x - position.x, npc.y - position.y);
+  drawAstronaut(ctx, {
+    x: foot.x, y: foot.y, facing: npc.facing, moving: npc.moving && elapsed > 0,
+    grounded: true, jetpacking: false, animPhase: npc.stride, tint: crewTint(npc),
+  }, elapsed && elapsed + npc.seed % 3000);
+}
+
+// Tags sit above the head and grow with the camera, so zooming in makes them easier to read.
+function drawNameTag(ctx: CanvasRenderingContext2D, name: string, head: Point, size: number, color: string) {
+  const width = measurePixelText(name) + 6;
+  const x = -Math.round(width / 2);
+  ctx.save();
+  ctx.translate(Math.round(head.x), Math.round(head.y));
+  ctx.scale(size, size);
+  ctx.globalAlpha = .85;
+  pixel(ctx, { x, y: -9 }, width, 9, ui.pillBg);
+  ctx.globalAlpha = 1;
+  pixel(ctx, { x, y: 0 }, width, 1, color);
+  drawPixelText(ctx, name, x + 3, -7, suit.white);
+  ctx.restore();
+}
+
 function drawHallwayRail(ctx: CanvasRenderingContext2D, hall: Fixture, farEdge: boolean) {
   const { x, y, width, depth } = hall;
   const thickness = .08;
@@ -341,6 +376,8 @@ type RoomFrame = {
   elapsed: number;
   target: Point | null;
   reduceMotion: boolean;
+  crew: Npc[];
+  captain: string;
 };
 
 export function createRoomRenderer(ctx: CanvasRenderingContext2D) {
@@ -374,7 +411,7 @@ export function createRoomRenderer(ctx: CanvasRenderingContext2D) {
     return layers;
   }
 
-  return ({ pilot, camera, near, visited, elapsed, target, reduceMotion }: RoomFrame) => {
+  return ({ pilot, camera, near, visited, elapsed, target, reduceMotion, crew, captain }: RoomFrame) => {
     const view = { w: ctx.canvas.width, h: ctx.canvas.height };
     const time = reduceMotion ? 0 : elapsed;
     const parallax = reduceMotion ? { x: 0, y: 0 } : { x: (camera.x - 170) * .14, y: (camera.y - 125) * .12 };
@@ -428,6 +465,11 @@ export function createRoomRenderer(ctx: CanvasRenderingContext2D) {
         })),
       ];
       if (id === "bio") actors.push({ point: TANK, depth: TANK.x + TANK.y + .76, draw: (context) => drawAquarium(context, time, near === "aquarium") });
+      for (const npc of crew) {
+        if (npc.room !== id) continue;
+        const point = { x: npc.x - position.x, y: npc.y - position.y, width: 0, depth: 0 };
+        actors.push({ point, depth: point.x + point.y, draw: (context) => drawCrewMember(context, npc, position, time) });
+      }
       for (const actor of actors.sort((a, b) => a.depth - b.depth)) {
         actor.draw(ctx);
         const foot = project(position.x + actor.point.x, position.y + actor.point.y);
@@ -453,6 +495,18 @@ export function createRoomRenderer(ctx: CanvasRenderingContext2D) {
       ctx.drawImage(playerLayer, spriteLeft, spriteTop);
     }
     ctx.restore();
+    const onScreen = (foot: Point, lift: number) => ({
+      x: view.w / 2 + (foot.x - camera.x) * camera.zoom,
+      y: view.h / 2 + (foot.y - lift - camera.y) * camera.zoom,
+    });
+    if (camera.zoom >= .64) {
+      const size = Math.max(1, camera.zoom);
+      for (const npc of [...crew].sort((a, b) => a.x + a.y - b.x - b.y)) {
+        const tag = onScreen(project(npc.x, npc.y), 23);
+        if (tag.x > -60 && tag.x < view.w + 60 && tag.y > -12 && tag.y < view.h) drawNameTag(ctx, npc.login, tag, size, RELATION_COLORS[npc.relation]);
+      }
+      drawNameTag(ctx, captain, onScreen(ground, 23 + pilotHeight(pilot)), size, accent.cyanBright);
+    }
     if (camera.zoom < .64) {
       for (const id of roomOrder) {
         const origin = ROOM_POSITIONS[id];

@@ -245,7 +245,7 @@ export function drawSpaceBackdrop(
 }
 
 type AstronautSprite = { x: number; y: number; facing: -1 | 1; grounded: boolean;
-  moving: boolean; jetpacking: boolean; animPhase: number };
+  moving: boolean; jetpacking: boolean; animPhase: number; tint?: Partial<Record<keyof typeof PALETTE.suit, string>> };
 
 export function drawAstronaut(
   ctx: CanvasRenderingContext2D,
@@ -255,6 +255,7 @@ export function drawAstronaut(
   const px = Math.round(player.x);
   const py = Math.round(player.y);
   const f = player.facing;
+  const suit = { ...PALETTE.suit, ...player.tint };
 
   // Ground shadow when on deck
   if (player.grounded) {
@@ -270,48 +271,48 @@ export function drawAstronaut(
   if (player.jetpacking) {
     const flameH = 5 + (Math.floor(now / 55) % 4);
     const fx = px - f * 5;
-    pxRect(ctx, fx - 1, y0 - 5, 3, flameH, PALETTE.suit.flameOuter);
-    pxRect(ctx, fx, y0 - 5, 2, Math.max(2, flameH - 2), PALETTE.suit.flameMid);
-    pxRect(ctx, fx, y0 - 5, 1, 2, PALETTE.suit.flameCore);
+    pxRect(ctx, fx - 1, y0 - 5, 3, flameH, suit.flameOuter);
+    pxRect(ctx, fx, y0 - 5, 2, Math.max(2, flameH - 2), suit.flameMid);
+    pxRect(ctx, fx, y0 - 5, 1, 2, suit.flameCore);
   }
 
   // Life-support backpack behind astronaut
   const packX = f === 1 ? px - 7 : px + 3;
-  outlinedBox(ctx, packX, y0 - 13, 4, 9, PALETTE.suit.packMid, PALETTE.hull.glint, PALETTE.suit.packDark);
+  outlinedBox(ctx, packX, y0 - 13, 4, 9, suit.packMid, PALETTE.hull.glint, suit.packDark);
   pxRect(ctx, packX + 1, y0 - 16, 1, 3, PALETTE.hull.glint);
   pxRect(ctx, packX + 1, y0 - 11, 2, 2, Math.sin(now / 320) > 0 ? PALETTE.accent.lime : PALETTE.accent.emeraldDark);
 
   // Legs & boots
   if (!player.grounded) {
-    pxRect(ctx, px - 4, y0 - 6, 3, 5, PALETTE.suit.mid);
-    pxRect(ctx, px + 1, y0 - 7, 3, 5, PALETTE.suit.bright);
-    pxRect(ctx, px - 4, y0 - 2, 3, 2, PALETTE.suit.packDark);
-    pxRect(ctx, px + 1, y0 - 3, 3, 2, PALETTE.suit.packDark);
+    pxRect(ctx, px - 4, y0 - 6, 3, 5, suit.mid);
+    pxRect(ctx, px + 1, y0 - 7, 3, 5, suit.bright);
+    pxRect(ctx, px - 4, y0 - 2, 3, 2, suit.packDark);
+    pxRect(ctx, px + 1, y0 - 3, 3, 2, suit.packDark);
   } else if (running) {
     const stride = frame === 0 ? 1 : frame === 2 ? -1 : 0;
-    pxRect(ctx, px - 4 + stride, y0 - 5, 3, 5, PALETTE.suit.mid);
-    pxRect(ctx, px + 1 - stride, y0 - 5, 3, 5, PALETTE.suit.bright);
-    pxRect(ctx, px - 4 + stride, y0 - 2, 3, 2, PALETTE.suit.packDark);
-    pxRect(ctx, px + 1 - stride, y0 - 2, 3, 2, PALETTE.suit.packDark);
+    pxRect(ctx, px - 4 + stride, y0 - 5, 3, 5, suit.mid);
+    pxRect(ctx, px + 1 - stride, y0 - 5, 3, 5, suit.bright);
+    pxRect(ctx, px - 4 + stride, y0 - 2, 3, 2, suit.packDark);
+    pxRect(ctx, px + 1 - stride, y0 - 2, 3, 2, suit.packDark);
   } else {
-    pxRect(ctx, px - 4, y0 - 5, 3, 5, PALETTE.suit.mid);
-    pxRect(ctx, px + 1, y0 - 5, 3, 5, PALETTE.suit.bright);
-    pxRect(ctx, px - 4, y0 - 2, 3, 2, PALETTE.suit.packDark);
-    pxRect(ctx, px + 1, y0 - 2, 3, 2, PALETTE.suit.packDark);
+    pxRect(ctx, px - 4, y0 - 5, 3, 5, suit.mid);
+    pxRect(ctx, px + 1, y0 - 5, 3, 5, suit.bright);
+    pxRect(ctx, px - 4, y0 - 2, 3, 2, suit.packDark);
+    pxRect(ctx, px + 1, y0 - 2, 3, 2, suit.packDark);
   }
 
   // Torso suit, blue chest stripe, and articulated front arm
-  outlinedBox(ctx, px - 5, y0 - 13, 10, 9, PALETTE.suit.bright, PALETTE.suit.white, PALETTE.suit.shadow);
-  pxRect(ctx, px - 4, y0 - 10, 8, 2, PALETTE.suit.trim);
+  outlinedBox(ctx, px - 5, y0 - 13, 10, 9, suit.bright, suit.white, suit.shadow);
+  pxRect(ctx, px - 4, y0 - 10, 8, 2, suit.trim);
   const armSwing = running ? (frame === 1 ? -1 : frame === 3 ? 1 : 0) : 0;
-  pxRect(ctx, f === 1 ? px + 2 : px - 5, y0 - 12 + armSwing, 3, 6, PALETTE.suit.white);
+  pxRect(ctx, f === 1 ? px + 2 : px - 5, y0 - 12 + armSwing, 3, 6, suit.white);
 
   // Helmet + amber reflective visor
-  outlinedBox(ctx, px - 5, y0 - 21, 10, 9, PALETTE.suit.bright, PALETTE.suit.white, PALETTE.suit.mid);
+  outlinedBox(ctx, px - 5, y0 - 21, 10, 9, suit.bright, suit.white, suit.mid);
   const visorX = f === 1 ? px - 2 : px - 4;
-  pxRect(ctx, visorX, y0 - 19, 6, 5, PALETTE.suit.visorDark);
-  pxRect(ctx, visorX + (f === 1 ? 1 : 0), y0 - 18, 5, 4, PALETTE.suit.visorGold);
+  pxRect(ctx, visorX, y0 - 19, 6, 5, suit.visorDark);
+  pxRect(ctx, visorX + (f === 1 ? 1 : 0), y0 - 18, 5, 4, suit.visorGold);
   // Crisp white visor glare pixel
-  pxRect(ctx, visorX + (f === 1 ? 2 : 1), y0 - 18, 2, 1, PALETTE.suit.visorBright);
+  pxRect(ctx, visorX + (f === 1 ? 2 : 1), y0 - 18, 2, 1, suit.visorBright);
 
 }

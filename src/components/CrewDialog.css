@@ -1,0 +1,117 @@
+.crew-dialog [data-relation="mutual"] { --crew-color: #4ade80; }
+.crew-dialog [data-relation="follower"] { --crew-color: #fbbf24; }
+.crew-dialog [data-relation="following"] { --crew-color: #818cf8; }
+
+.crew-dialog h2 { font-family: var(--font-pixel); font-weight: 700; overflow-wrap: anywhere; }
+.crew-close { position: absolute; top: .6rem; right: .6rem; z-index: 3; }
+.crew-sprite { flex: none; width: 40px; height: 52px; image-rendering: pixelated; }
+.crew-card-note { color: var(--rp-muted); font-size: .76rem; }
+
+.crew-roster { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(13rem, 100%), 1fr)); gap: .5rem; margin-top: .75rem; }
+.crew-roster button {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: .6rem;
+  width: 100%;
+  padding: .4rem .6rem;
+  border: 1px solid var(--rp-steel);
+  border-left: 3px solid var(--crew-color, #8de4ff);
+  text-align: left;
+  background: var(--rp-elevated);
+  cursor: pointer;
+}
+.crew-roster button:hover { border-color: var(--crew-color, #8de4ff); }
+.crew-roster .crew-sprite { grid-row: span 2; }
+.crew-roster span { overflow: hidden; text-overflow: ellipsis; font: 600 .76rem var(--font-mono); }
+.crew-roster small { color: var(--crew-color, #8de4ff); }
+
+/* The ID card: the dialog is an invisible stage and the badge drops into it on its lanyard. */
+.crew-dialog-card {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(100%, 24rem);
+  max-height: 100%;
+  overflow: hidden auto;
+  padding: 0 1.1rem 1.2rem;
+  border: 0;
+  background: transparent;
+  color: var(--rp-text);
+}
+.crew-dialog-card::backdrop { background: #050811d9; }
+.crew-badge { --crew-color: #8de4ff; perspective: 900px; transform-origin: 50% 0; animation: crew-drop .75s cubic-bezier(.2, .9, .3, 1) both; }
+.crew-lanyard {
+  width: 1.5rem;
+  height: 3.6rem;
+  margin: 0 auto -.45rem;
+  border-inline: 3px solid #070a12;
+  background: repeating-linear-gradient(135deg, var(--crew-color) 0 6px, #152b4c 6px 12px);
+}
+.crew-card {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  gap: .7rem;
+  padding: 0 .95rem .95rem;
+  border: 3px solid #070a12;
+  background: linear-gradient(#10213d, #0b1629);
+  /* Hard stacked offsets give the card pixel-art thickness. */
+  box-shadow: inset 0 0 0 2px #496fa4, 4px 4px 0 #2e3f5b, 8px 8px 0 #070a12;
+}
+/* A single holographic glint after the card lands. */
+.crew-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 40%, #ffffff30 50%, transparent 60%);
+  transform: translateX(-100%);
+  animation: crew-glint 1s .55s ease-out forwards;
+}
+.crew-card > * { animation: crew-rise .35s .25s ease-out both; }
+.crew-card > :nth-child(3) { animation-delay: .32s; }
+.crew-card > :nth-child(n + 4) { animation-delay: .39s; }
+.crew-card-band {
+  display: flex;
+  justify-content: space-between;
+  gap: .5rem;
+  margin: 0 -.95rem;
+  padding: .55rem .95rem;
+  background: var(--crew-color);
+  color: #070a12;
+  font: 700 .72rem var(--font-pixel);
+  text-transform: uppercase;
+}
+.crew-card-identity { display: flex; align-items: center; gap: .7rem; }
+.crew-card-identity img,
+.crew-card-blank { flex: none; width: 5.5rem; height: 5.5rem; border: 2px solid var(--crew-color); background: #050e20; object-fit: cover; }
+.crew-card-identity img[data-pixelated="true"] { image-rendering: pixelated; }
+.crew-card-identity > div { min-width: 0; flex: 1; }
+.crew-card-identity h2 { font-size: .95rem; line-height: 1.25; }
+.crew-card-identity p { color: #8de4ff; font: 500 .72rem var(--font-mono); overflow-wrap: anywhere; }
+.crew-card-bio { font-size: .8rem; line-height: 1.45; overflow-wrap: anywhere; }
+.crew-card dt { color: var(--rp-muted); font: 500 .62rem var(--font-mono); text-transform: uppercase; }
+.crew-card-facts { display: grid; gap: .2rem; }
+.crew-card-facts div { display: grid; grid-template-columns: 3.4rem minmax(0, 1fr); align-items: baseline; }
+.crew-card-facts dd { font-size: .78rem; overflow-wrap: anywhere; }
+.crew-card-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: .4rem; text-align: center; }
+.crew-card-stats div { padding: .4rem .2rem; border: 1px solid #294870; background: #09101d; }
+.crew-card-stats dd { font: 700 1rem var(--font-pixel); }
+.crew-card a { display: inline-flex; align-items: center; justify-content: center; gap: .35rem; min-height: 2.5rem; border: 1px solid #496fa4; background: #152b4c; font: 600 .76rem var(--font-mono); }
+.crew-card a:hover { border-color: var(--crew-color); }
+
+@keyframes crew-drop {
+  0% { opacity: 0; transform: translateY(-70%) rotateZ(-9deg) rotateY(38deg); }
+  45% { opacity: 1; transform: translateY(2%) rotateZ(4deg) rotateY(-14deg); }
+  70% { transform: translateY(0) rotateZ(-2deg) rotateY(6deg); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes crew-glint { to { transform: translateX(100%); } }
+@keyframes crew-rise { from { opacity: 0; transform: translateY(.5rem); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .crew-badge,
+  .crew-card > * { animation: none; }
+  .crew-card::after { display: none; }
+}
