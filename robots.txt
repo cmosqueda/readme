@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://cmosqueda.vercel.app/sitemap.xml
+Sitemap: https://rocketpuncher.vercel.app/sitemap.xml
