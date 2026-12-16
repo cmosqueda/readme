@@ -2,8 +2,8 @@ import matter from "gray-matter";
 import { github, session } from "../../lib/studio-auth.js";
 import { isReorderValidationError, reorderContent } from "../../lib/studio-reorder.js";
 
-const owner = "cmosqueda";
-const repo = "readme";
+const owner = "rocketpuncher1000";
+const repo = "rocketpuncher1000.github.io";
 const directory = "src/content/blogs";
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 

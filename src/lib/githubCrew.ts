@@ -1,6 +1,6 @@
 // Followers and following from GitHub's public REST API, read straight from the browser.
 // Unauthenticated calls are limited to 60 an hour per visitor, so results are cached.
-export const GITHUB_LOGIN = "cmosqueda";
+export const GITHUB_LOGIN = "rocketpuncher1000";
 
 export type Relation = "mutual" | "follower" | "following";
 export type CrewMember = { login: string; avatar: string; relation: Relation };

@@ -49,7 +49,7 @@ Exploring reflowable formats made the solution obvious. Modern web styling—thr
 
 ## Introducing Wyzard: The Reflowable Interactive Ebook & Editorial WYSIWYG Designer
 
-To test this idea, I built and released the first version of **Wyzard** ([github.com/cmosqueda/wyzard](https://github.com/cmosqueda/wyzard))—a local-first, visual drag-and-drop designer built for reflowable editorial layouts and interactive ebooks.
+To test this idea, I built and released the first version of **Wyzard** ([github.com/rocketpuncher1000/wyzard](https://github.com/rocketpuncher1000/wyzard))—a local-first, visual drag-and-drop designer built for reflowable editorial layouts and interactive ebooks.
 
 Instead of trapping designers on a static, fixed-pixel canvas, Wyzard takes a mobile-first, block-based approach:
 
@@ -59,7 +59,7 @@ Instead of trapping designers on a static, fixed-pixel canvas, Wyzard takes a mo
 
 ## How to Try Wyzard
 
-1. Go to the [Wyzard GitHub repository](https://github.com/cmosqueda/wyzard) and open the **Releases** section.
+1. Go to the [Wyzard GitHub repository](https://github.com/rocketpuncher1000/wyzard) and open the **Releases** section.
 2. Download the latest `.zip` release file and extract it to a folder on your device.
 3. Open your browser's **Extensions** manager (click the puzzle icon in the top-right toolbar).
 4. Toggle on **Developer mode** in the top-right corner.

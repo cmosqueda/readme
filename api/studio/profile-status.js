@@ -1,7 +1,7 @@
 import { github, session } from "../../lib/studio-auth.js";
 
-const owner = "cmosqueda";
-const repo = "readme";
+const owner = "rocketpuncher1000";
+const repo = "rocketpuncher1000.github.io";
 const filePath = "src/data/status.json";
 
 export default async function handler(request, response) {

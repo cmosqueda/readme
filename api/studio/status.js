@@ -1,7 +1,7 @@
 import { github, session, siteUrl } from "../../lib/studio-auth.js";
 
-const owner = "cmosqueda";
-const repo = "readme";
+const owner = "rocketpuncher1000";
+const repo = "rocketpuncher1000.github.io";
 const shortSha = (sha) => (typeof sha === "string" ? sha.slice(0, 7) : null);
 
 async function vercelLatest() {

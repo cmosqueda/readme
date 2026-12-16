@@ -27,9 +27,9 @@ export const personas: Record<PersonaId, Persona> = {
     alias: "Tine Mosqueda",
     moniker: "Rocket Puncher",
     tagline: "Turning validated workflows into buildable product systems.",
-    systemLabel: "@cmosqueda",
+    systemLabel: "@rocketpuncher1000",
     roleLabel: "SYS.ANALYST",
-    filePath: "cmosqueda / README",
+    filePath: "rocketpuncher1000 / README",
     eyebrow: "System Analyst. AI/ML Enthusiast. Product Designer.",
     bioParagraphs: [
       "I'm Christine Mosqueda (also goes by Rocket Puncher), a System Analyst based in the Philippines. I research how people, teams, and businesses work before helping shape the product around them. By validating user needs and mapping real workflows, I turn ambiguous problems into practical requirements, system designs, and delivery plans.",

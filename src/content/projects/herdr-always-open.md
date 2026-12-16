@@ -29,7 +29,7 @@ I mostly use Claude, and yes, there's `claude --resume`. But I still had to reme
 
 ## Introducing herdr-always-open
 
-So I built [herdr-always-open](https://github.com/cmosqueda/herdr-always-open), a tiny background daemon that brings your agent sessions back after a shutdown. I started it in PowerShell, then rewrote it in Go to make it lighter.
+So I built [herdr-always-open](https://github.com/rocketpuncher1000/herdr-always-open), a tiny background daemon that brings your agent sessions back after a shutdown. I started it in PowerShell, then rewrote it in Go to make it lighter.
 
 1. While you work, it notes what each pane is running and in which folder.
 2. After a reboot, Herdr brings the panes back as fresh shells.
@@ -59,7 +59,7 @@ If you'd rather not use a daemon at all, try theirs. Credit where it's due.
 On Windows 10 or 11 you need the Herdr desktop app, Git and Go 1.27 or newer. No admin rights needed.
 
 ```powershell
-git clone https://github.com/cmosqueda/herdr-always-open
+git clone https://github.com/rocketpuncher1000/herdr-always-open
 cd herdr-always-open
 powershell -ExecutionPolicy Bypass -File go\install.ps1
 ```

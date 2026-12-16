@@ -15,7 +15,7 @@ New articles are saved in `src/content/blogs`; featured projects are saved in `s
    - `CMS_SITE_URL=https://cmosqueda.vercel.app`
    - `GITHUB_OAUTH_CLIENT_ID` — the OAuth App client ID
    - `GITHUB_OAUTH_CLIENT_SECRET` — the OAuth App client secret
-   - `CMS_ADMIN_GITHUB_LOGIN=cmosqueda`
+   - `CMS_ADMIN_GITHUB_LOGIN=rocketpuncher1000`
    - `CMS_SESSION_SECRET` — a long, randomly generated secret
 3. Deploy this branch. Visit `/studio` and sign in with GitHub.
 

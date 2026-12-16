@@ -21,8 +21,8 @@ export const contactLinks: { id: string; platform: string; iconKey: IconKey; val
     id: "03",
     platform: "GitHub",
     iconKey: "github",
-    value: "cmosqueda", // Replace with your actual link
-    link: "https://github.com/cmosqueda",
+    value: "rocketpuncher1000", // Replace with your actual link
+    link: "https://github.com/rocketpuncher1000",
     label: "Version Control",
   },
 ];

@@ -936,7 +936,7 @@ export default function Studio() {
         <div className="github-topbar">
           <div className="github-topbar-inner">
             <span className="github-wordmark">
-              <BrandMark size={20} /> cmosqueda / studio
+              <BrandMark size={20} /> rocketpuncher1000 / studio
             </span>
             <ThemeToggle className="github-theme-toggle" />
           </div>
@@ -977,7 +977,7 @@ export default function Studio() {
           <Link to="/" className="github-wordmark" aria-label="Back to portfolio">
             <BrandMark size={20} />
             <span className="studio-crumb">
-              cmosqueda <span>/</span> <strong>studio</strong>
+              rocketpuncher1000 <span>/</span> <strong>studio</strong>
             </span>
           </Link>
           <nav className="github-tabs studio-tabs" aria-label="Studio workspaces">

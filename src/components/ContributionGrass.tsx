@@ -8,8 +8,8 @@ type ContributionCalendar = { totalContributions: number; weeks: Array<{ contrib
 type Tooltip = ContributionDay & { x: number; y: number };
 type YearMeta = { year: number; totalContributions: number; activeDays: number };
 
-const username = "cmosqueda";
-const outputBase = `https://raw.githubusercontent.com/${username}/readme/output`;
+const username = "rocketpuncher1000";
+const outputBase = `https://raw.githubusercontent.com/${username}/rocketpuncher1000.github.io/output`;
 const artworkUrl = `${outputBase}/output.png`;
 /** Legacy sliding-window snapshot (kept as a fallback). */
 const dataUrl = `${outputBase}/contributions.json`;

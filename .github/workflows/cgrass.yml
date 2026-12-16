@@ -19,7 +19,7 @@ jobs:
       - name: Generate contribution artwork
         uses: nrysk/cgrass@v1.0.0
         with:
-          github_username: cmosqueda
+          github_username: rocketpuncher1000
           github_token: ${{ secrets.GITHUB_TOKEN }}
           output_path: output/output.png
           command: theme
@@ -30,7 +30,7 @@ jobs:
         run: |
           mkdir -p output
           # Legacy sliding-window snapshot (kept for backward compatibility).
-          gh api graphql -f login=cmosqueda -f query='query($login: String!) { user(login: $login) { contributionsCollection { contributionCalendar { totalContributions weeks { contributionDays { contributionCount date weekday } } } } } }' > contribution-response.json
+          gh api graphql -f login=rocketpuncher1000 -f query='query($login: String!) { user(login: $login) { contributionsCollection { contributionCalendar { totalContributions weeks { contributionDays { contributionCount date weekday } } } } } }' > contribution-response.json
           jq '.data.user.contributionsCollection.contributionCalendar' contribution-response.json > output/contributions.json
           # Yearly snapshots: the aquarium resets every January, so each year
           # gets its own scenery + fish school. History is preserved per year.
@@ -43,7 +43,7 @@ jobs:
             FROM="${YEAR}-01-01T00:00:00Z"
             TO="${YEAR}-12-31T23:59:59Z"
             echo "Fetching contributions for $YEAR..."
-            if gh api graphql -f login=cmosqueda -f from="$FROM" -f to="$TO" -f query='query($login: String! $from: DateTime $to: DateTime) { user(login: $login) { contributionsCollection(from: $from, to: $to) { contributionCalendar { totalContributions weeks { contributionDays { contributionCount date weekday } } } } } }' > contribution-response-year.json; then
+            if gh api graphql -f login=rocketpuncher1000 -f from="$FROM" -f to="$TO" -f query='query($login: String! $from: DateTime $to: DateTime) { user(login: $login) { contributionsCollection(from: $from, to: $to) { contributionCalendar { totalContributions weeks { contributionDays { contributionCount date weekday } } } } } }' > contribution-response-year.json; then
               jq '.data.user.contributionsCollection.contributionCalendar' contribution-response-year.json > "output/contributions-${YEAR}.json"
               TOTAL=$(jq -r '.totalContributions // 0' "output/contributions-${YEAR}.json")
               ACTIVE=$(jq -r '[.weeks[].contributionDays[] | select(.contributionCount > 0)] | length' "output/contributions-${YEAR}.json")

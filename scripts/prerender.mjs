@@ -89,6 +89,8 @@ async function writePage(relativePath, html) {
 }
 
 const template = await readFile(path.join(dist, "index.html"), "utf8");
+// GitHub Pages serves 404.html for unknown paths, so app-only routes still load.
+await writeFile(path.join(dist, "404.html"), template);
 const [allBlogs, allProjects] = await Promise.all([getContent("blogs"), getContent("projects")]);
 const blogs = allBlogs.filter((blog) => blog.draft !== true);
 const projects = allProjects
@@ -96,9 +98,9 @@ const projects = allProjects
   .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 const person = {
   "@type": "Person", "@id": `${siteUrl}/#person`, name: "Christine Mosqueda",
-  alternateName: ["Tine Mosqueda", "Rocket Puncher", "Christine Reisa Mosqueda", "cmosqueda"],
+  alternateName: ["Tine Mosqueda", "Rocket Puncher", "Christine Reisa Mosqueda", "rocketpuncher1000"],
   url: `${siteUrl}/`, jobTitle: "System Analyst",
-  image: `${siteUrl}/og-image.png`, sameAs: ["https://www.linkedin.com/in/christine-mosqueda-ba202b333/", "https://github.com/cmosqueda"],
+  image: `${siteUrl}/og-image.png`, sameAs: ["https://www.linkedin.com/in/christine-mosqueda-ba202b333/", "https://github.com/rocketpuncher1000"],
 };
 const personSchema = {
   "@context": "https://schema.org", "@graph": [
@@ -118,7 +120,7 @@ const homeBody = `<main class="portfolio-prerender">
   <h2 id="blogs">Writing</h2>
   <ul>${blogs.map((blog) => `<li><a href="/blogs/${blog.slug}">${escapeHtml(blog.title)}</a>: ${escapeHtml(blog.summary)}</li>`).join("")}</ul>
   <h2 id="contact">Contact</h2>
-  <p><a href="https://www.linkedin.com/in/christine-mosqueda-ba202b333/" rel="me">LinkedIn</a> · <a href="https://github.com/cmosqueda" rel="me">GitHub</a></p>
+  <p><a href="https://www.linkedin.com/in/christine-mosqueda-ba202b333/" rel="me">LinkedIn</a> · <a href="https://github.com/rocketpuncher1000" rel="me">GitHub</a></p>
   <p><a href="/art-gallery">Art gallery</a></p>
 </main>`;
 await writeFile(path.join(dist, "index.html"), pageHtml(template, {
@@ -133,7 +135,7 @@ for (const blog of blogs) {
   const schema = { "@context": "https://schema.org", "@type": "BlogPosting", headline: blog.title, description: blog.summary, datePublished: blog.date, dateModified: blog.updatedAt ?? blog.date, author: person, mainEntityOfPage: `${siteUrl}${pathname}`, image, keywords: blog.tags };
   await writePage(path.join("blogs", blog.slug), pageHtml(template, {
     title: `${blog.title} | Christine Mosqueda`, description: blog.summary, pathname, type: "article", publishedTime: blog.date,
-    body: `<main><article><p>QA and product systems note by <a href="/">Christine Mosqueda</a></p><h1>${escapeHtml(blog.title)}</h1><p>${escapeHtml(blog.summary)}</p><p>By Christine Mosqueda · Published ${escapeHtml(blog.date)} · ${escapeHtml(blog.readTime)}</p>${markdownToHtml(blog.content)}<p>More from <a href="/">Christine Mosqueda</a> — <a href="https://www.linkedin.com/in/christine-mosqueda-ba202b333/" rel="me">LinkedIn</a> · <a href="https://github.com/cmosqueda" rel="me">GitHub</a></p></article></main>`, schema,
+    body: `<main><article><p>QA and product systems note by <a href="/">Christine Mosqueda</a></p><h1>${escapeHtml(blog.title)}</h1><p>${escapeHtml(blog.summary)}</p><p>By Christine Mosqueda · Published ${escapeHtml(blog.date)} · ${escapeHtml(blog.readTime)}</p>${markdownToHtml(blog.content)}<p>More from <a href="/">Christine Mosqueda</a> — <a href="https://www.linkedin.com/in/christine-mosqueda-ba202b333/" rel="me">LinkedIn</a> · <a href="https://github.com/rocketpuncher1000" rel="me">GitHub</a></p></article></main>`, schema,
   }));
 }
 

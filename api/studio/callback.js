@@ -11,7 +11,7 @@ export default async function handler(request, response) {
     const result = await tokenResponse.json();
     if (!tokenResponse.ok || !result.access_token) throw new Error("GitHub did not return an access token.");
     const user = await github("/user", result.access_token);
-    if (user.login !== (process.env.CMS_ADMIN_GITHUB_LOGIN || "cmosqueda")) return response.status(403).send("This GitHub account is not authorized to access the studio.");
+    if (user.login !== (process.env.CMS_ADMIN_GITHUB_LOGIN || "rocketpuncher1000")) return response.status(403).send("This GitHub account is not authorized to access the studio.");
     setSession(response, createSession(result.access_token, user.login));
     response.redirect(302, `${baseUrl}/studio`);
   } catch (error) { console.error("Studio OAuth failed", error); response.status(502).send("Unable to sign in to the studio."); }
