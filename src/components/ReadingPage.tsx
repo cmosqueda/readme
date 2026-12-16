@@ -1,6 +1,7 @@
 import { useEffect, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import ThemeToggle from "./ThemeToggle";
 import BrandMark from "./BrandMark";
@@ -11,6 +12,12 @@ import { setPageSeo } from "../lib/seo";
 const markdownComponents = {
   h1: ({ children }: { children?: ReactNode }) => <h2>{children}</h2>,
   pre: MarkdownPre,
+  // Wide tables scroll inside their own box instead of stretching the page.
+  table: ({ children }: { children?: ReactNode }) => (
+    <div className="markdown-table" role="region" aria-label="Table" tabIndex={0}>
+      <table>{children}</table>
+    </div>
+  ),
 };
 
 type ReadingLink = { to: string; title: string };
@@ -59,7 +66,7 @@ export default function ReadingPage({
           </header>
           {coverImage && <img className="editorial-cover" src={coverImage} alt="" />}
           <div className="github-markdown editorial-prose">
-            <ReactMarkdown components={markdownComponents}>{body}</ReactMarkdown>
+            <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>{body}</ReactMarkdown>
           </div>
           {children}
         </article>
