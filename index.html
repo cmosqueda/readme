@@ -2,14 +2,93 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <!-- <link rel="icon" type="image/svg+xml" href="/vite.svg" /> -->
-    <link rel="shortcut icon" href="/assets/favicon-BQBBgH5u.png" type="image/x-icon" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Tine Mosqueda</title>
-    <script type="module" crossorigin src="/assets/index-Bq5fsf4h.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-DJYgRQvf.css">
-  </head>
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/favicon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="Selected projects and writing by Christine Mosqueda, a System Analyst working across user research, workflow design, requirements, and QA." />
+    <meta name="author" content="Christine Mosqueda" />
+    <meta name="creator" content="Christine Mosqueda" />
+    <meta name="publisher" content="Christine Mosqueda" />
+    <meta
+      name="keywords"
+      content="Christine Mosqueda, Tine Mosqueda, Rocket Puncher, System Analyst, user research, workflow design, system requirements, QA validation, product delivery, rocketpuncher1000"
+    />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    <meta name="theme-color" content="#03060c" />
+    <style>
+      :root[data-hide-home-preview] .portfolio-prerender { display: none; }
+      :root[data-persona="christine"][data-theme="dark"] { background-color: #03060c; }
+      :root[data-persona="christine"][data-theme="light"] { background-color: #eef3f9; }
+      :root[data-persona="rocket"] { background-color: #080f1a; }
+    </style>
+    <script>
+      (() => {
+        const inGame = window.location.pathname.toLowerCase().split("/")[1] === "rocket-puncher";
+        let theme = "dark";
+        try {
+          const savedTheme = localStorage.getItem("portfolio-theme");
+          theme = inGame
+            ? "dark"
+            : savedTheme === "light" || savedTheme === "dark" ? savedTheme : "dark";
+        } catch {
+          theme = "dark";
+        }
+        document.documentElement.dataset.persona = inGame ? "rocket" : "christine";
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.dataset.hideHomePreview = "";
+        const themeColor = document.querySelector('meta[name="theme-color"]');
+        if (themeColor) {
+          themeColor.setAttribute("content", inGame ? "#080f1a" : theme === "light" ? "#eef3f9" : "#03060c");
+        }
+      })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Schibsted+Grotesk:ital,wght@0,400..700;1,400..700&family=Silkscreen:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="canonical" href="https://cmosqueda.vercel.app/" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Christine Mosqueda" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content="Christine Mosqueda | System Analyst" />
+    <meta property="og:description" content="Selected projects and writing by Christine Mosqueda, a System Analyst working across user research, workflow design, requirements, and QA." />
+    <meta property="og:url" content="https://cmosqueda.vercel.app/" />
+    <meta property="og:image" content="https://cmosqueda.vercel.app/og-image.png" />
+    <meta property="og:image:width" content="1730" />
+    <meta property="og:image:height" content="909" />
+    <meta property="og:image:alt" content="Christine Mosqueda, System Analyst" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Christine Mosqueda | System Analyst" />
+    <meta name="twitter:description" content="Selected projects and writing by Christine Mosqueda, a System Analyst working across user research, workflow design, requirements, and QA." />
+    <meta name="twitter:image" content="https://cmosqueda.vercel.app/og-image.png" />
+    <meta name="twitter:image:alt" content="Christine Mosqueda, System Analyst" />
+
+    <meta name="google-site-verification" content="QbI7vuh-ObKmkkY4kjM714mLfzzXMXVf4gHYoHBJe1I" />
+
+    <title>Christine Mosqueda | System Analyst</title>
+
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://cmosqueda.vercel.app/#person","name":"Christine Mosqueda","alternateName":["Tine Mosqueda","Rocket Puncher","Christine Reisa Mosqueda","rocketpuncher1000"],"url":"https://cmosqueda.vercel.app/","jobTitle":"System Analyst","image":"https://cmosqueda.vercel.app/og-image.png","sameAs":["https://www.linkedin.com/in/christine-mosqueda-ba202b333/","https://github.com/rocketpuncher1000"],"description":"Christine Mosqueda, known as Tine Mosqueda and Rocket Puncher, is a System Analyst specializing in user research, workflow design, system requirements, QA validation, and product delivery.","knowsAbout":["User Research","Workflow Design","System Requirements","QA Validation","Product Delivery","System Design"]},{"@type":"WebSite","@id":"https://cmosqueda.vercel.app/#website","url":"https://cmosqueda.vercel.app/","name":"Christine Mosqueda | System Analyst Portfolio","author":{"@id":"https://cmosqueda.vercel.app/#person"},"publisher":{"@id":"https://cmosqueda.vercel.app/#person"}},{"@type":"ProfilePage","@id":"https://cmosqueda.vercel.app/#profile","url":"https://cmosqueda.vercel.app/","name":"Christine Mosqueda | System Analyst Portfolio","about":{"@id":"https://cmosqueda.vercel.app/#person"},"mainEntity":{"@id":"https://cmosqueda.vercel.app/#person"}}]}</script>
+    <script type="module" crossorigin src="/assets/index-DlGQKtrK.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-D7EzU2xh.css">
+    <meta name="twitter:url" content="https://cmosqueda.vercel.app/" />
+</head>
   <body>
-    <div id="root"></div>
+    <div id="root"><main class="portfolio-prerender">
+  <h1>Christine Mosqueda</h1>
+  <p>System Analyst</p>
+  <p>I map how people actually work, turn what I learn into product requirements, and test what gets built.</p>
+  <p><a href="/rocket-puncher">Play Rocket Puncher</a></p>
+  <h2 id="projects">Selected work</h2>
+  <ul><li><a href="/projects/herdr-always-open">herdr-always-open</a>: I built a tiny background daemon in Go that allows agent sessions to survive in Herdr desktop after a shutdown. This reduces my mental overhead trying to remember all the agent sessions I ran in multiple panes before the last shutdown.</li><li><a href="/projects/wyzard-the-reflowable-interactive-ebook-editorial-wysiwyg-designer">Wyzard</a>: I built a visual editor for responsive layouts and interactive ebooks. Designers can preview a layout across screen sizes and export it to the web or EPUB.</li><li><a href="/projects/portfolio-cms">Portfolio Custom CMS</a>: I built an editor that lets me publish Markdown articles and projects through GitHub and Vercel without editing the site by hand.</li><li><a href="/projects/featured-quickease">QuickEase 2.0</a>: I led quality validation for an AI study helper. Our team scored 77.95 on the System Usability Scale and resolved four usability bottlenecks in the AI feedback loop.</li></ul>
+  <h2 id="blogs">Writing</h2>
+  <ul><li><a href="/blogs/agentic-dev-on-an-android-tablet">Agentic Dev on an Android Tablet: Because My Laptop Was Busy</a>: When dedicated PC hardware is out of reach, waiting isn&#39;t the only option. How an Android device, Termux, and cloud AI make agentic development possible—even with limited hardware access.</li><li><a href="/blogs/dependency-is-how-big-companies-win-us-over">Dependency is how big companies win us over</a>: Dili igo nga makakita lang kag niche ug mo-hatag og maayong customer service para magdugay imong business sa market. Ang tinuod nga sekreto sa mga dagkong tech companies like sa Adobe, Apple, ug Slack—mao ang pag-create og dependency (ecosystem lock-in). Once ma-anad na ang mga consumers ug ma-embed na ang product sa ilang adlaw-adlaw nga workflow, maglisod na sila og balhin sa lain bisan pag mahal, nga mao nay nag-guarantee sa ilang long-term retention ug relevance.</li><li><a href="/blogs/how-to-test-without-test-cases">How To Test Without Test Cases</a>: A practical reflection on how to test when there are no test cases, poor handoffs, or incomplete documentation, and how exploratory testing can gradually become structured QA.</li><li><a href="/blogs/the-monetization-paradox">The Monetization Paradox: Why Users Chase Discord While Meta Chases Users</a>: Why Discord can feel worth paying for while Facebook can feel unavoidable: the difference is not simply ads versus subscriptions, but the relationship each product creates with its users.</li></ul>
+  <h2 id="contact">Contact</h2>
+  <p><a href="https://www.linkedin.com/in/christine-mosqueda-ba202b333/" rel="me">LinkedIn</a> · <a href="https://github.com/rocketpuncher1000" rel="me">GitHub</a></p>
+  <p><a href="/art-gallery">Art gallery</a></p>
+</main></div>
   </body>
 </html>

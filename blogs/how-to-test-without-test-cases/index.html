@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/favicon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="A practical reflection on how to test when there are no test cases, poor handoffs, or incomplete documentation, and how exploratory testing can gradually become structured QA." />
+    <meta name="author" content="Christine Mosqueda" />
+    <meta name="creator" content="Christine Mosqueda" />
+    <meta name="publisher" content="Christine Mosqueda" />
+    <meta
+      name="keywords"
+      content="Christine Mosqueda, Tine Mosqueda, Rocket Puncher, System Analyst, user research, workflow design, system requirements, QA validation, product delivery, rocketpuncher1000"
+    />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    <meta name="theme-color" content="#03060c" />
+    <style>
+      :root[data-hide-home-preview] .portfolio-prerender { display: none; }
+      :root[data-persona="christine"][data-theme="dark"] { background-color: #03060c; }
+      :root[data-persona="christine"][data-theme="light"] { background-color: #eef3f9; }
+      :root[data-persona="rocket"] { background-color: #080f1a; }
+    </style>
+    <script>
+      (() => {
+        const inGame = window.location.pathname.toLowerCase().split("/")[1] === "rocket-puncher";
+        let theme = "dark";
+        try {
+          const savedTheme = localStorage.getItem("portfolio-theme");
+          theme = inGame
+            ? "dark"
+            : savedTheme === "light" || savedTheme === "dark" ? savedTheme : "dark";
+        } catch {
+          theme = "dark";
+        }
+        document.documentElement.dataset.persona = inGame ? "rocket" : "christine";
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.dataset.hideHomePreview = "";
+        const themeColor = document.querySelector('meta[name="theme-color"]');
+        if (themeColor) {
+          themeColor.setAttribute("content", inGame ? "#080f1a" : theme === "light" ? "#eef3f9" : "#03060c");
+        }
+      })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Schibsted+Grotesk:ital,wght@0,400..700;1,400..700&family=Silkscreen:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="canonical" href="https://cmosqueda.vercel.app/blogs/how-to-test-without-test-cases" />
+
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Christine Mosqueda" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content="How To Test Without Test Cases | Christine Mosqueda" />
+    <meta property="og:description" content="A practical reflection on how to test when there are no test cases, poor handoffs, or incomplete documentation, and how exploratory testing can gradually become structured QA." />
+    <meta property="og:url" content="https://cmosqueda.vercel.app/blogs/how-to-test-without-test-cases" />
+    <meta property="og:image" content="https://cmosqueda.vercel.app/og-image.png" />
+    <meta property="og:image:width" content="1730" />
+    <meta property="og:image:height" content="909" />
+    <meta property="og:image:alt" content="Christine Mosqueda, System Analyst" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="How To Test Without Test Cases | Christine Mosqueda" />
+    <meta name="twitter:description" content="A practical reflection on how to test when there are no test cases, poor handoffs, or incomplete documentation, and how exploratory testing can gradually become structured QA." />
+    <meta name="twitter:image" content="https://cmosqueda.vercel.app/og-image.png" />
+    <meta name="twitter:image:alt" content="Christine Mosqueda, System Analyst" />
+
+    <meta name="google-site-verification" content="QbI7vuh-ObKmkkY4kjM714mLfzzXMXVf4gHYoHBJe1I" />
+
+    <title>How To Test Without Test Cases | Christine Mosqueda</title>
+
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"How To Test Without Test Cases","description":"A practical reflection on how to test when there are no test cases, poor handoffs, or incomplete documentation, and how exploratory testing can gradually become structured QA.","datePublished":"2026-07-03","dateModified":"2026-07-03","author":{"@type":"Person","@id":"https://cmosqueda.vercel.app/#person","name":"Christine Mosqueda","alternateName":["Tine Mosqueda","Rocket Puncher","Christine Reisa Mosqueda","rocketpuncher1000"],"url":"https://cmosqueda.vercel.app/","jobTitle":"System Analyst","image":"https://cmosqueda.vercel.app/og-image.png","sameAs":["https://www.linkedin.com/in/christine-mosqueda-ba202b333/","https://github.com/rocketpuncher1000"]},"mainEntityOfPage":"https://cmosqueda.vercel.app/blogs/how-to-test-without-test-cases","image":"https://cmosqueda.vercel.app/og-image.png","keywords":["Exploratory Testing","QA Documentation","Regression Testing"]}</script>
+    <script type="module" crossorigin src="/assets/index-DlGQKtrK.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-D7EzU2xh.css">
+    <meta name="twitter:url" content="https://cmosqueda.vercel.app/blogs/how-to-test-without-test-cases" />
+  <meta property="article:published_time" content="2026-07-03" />
+</head>
+  <body>
+    <div id="root"><div hidden><main><article><p>QA and product systems note by <a href="/">Christine Mosqueda</a></p><h1>How To Test Without Test Cases</h1><p>A practical reflection on how to test when there are no test cases, poor handoffs, or incomplete documentation, and how exploratory testing can gradually become structured QA.</p><p>By Christine Mosqueda · Published 2026-07-03 · 5 min read</p><h2>Trying an app is easy. Testing it professionally is different.</h2>
+<p>It is fairly easy to try an app.</p>
+<p>You shipped a new web app? Great. Give me the gist—things like what it can do and the pain points it&#39;s solving—and I’ll try it.</p>
+<p>But how about trying apps &quot;professionally and structurally&quot;? That is where things start to get complicated.</p>
+<p>In a perfect setup, QA receives clear requirements, user stories, acceptance criteria, test cases, environment notes, sample accounts, and a solid handoff from the developer or project lead. With all that, testing becomes easy to control because you know what to validate, what to compare against, and what kind of behavior is expected.</p>
+<p>_But in reality, that does not always happen._</p>
+<p>Sometimes, you are asked to test a system with very limited context. No test cases. No proper handoff. No complete requirements. Sometimes, the only thing you have is the app itself and a vague instruction like: “Please test this.”</p>
+<p>In times like this, testing the app becomes **exploratory.**</p>
+<p>And it&#39;s not that exploratory testing is bad. As a tester, yes, I&#39;d say it is useful and sometimes inevitable—especially if you aren&#39;t given enough documents and artifacts to validate against. But it is definitely challenging, especially when testing and documenting everything is done manually.</p>
+<p>Because the harder question isn’t always, _&quot;Can I find bugs?&quot;_</p>
+<p>&gt; **The Reality Check:** Testing is not the hard part. It&#39;s documenting what needs to be reproduced for the developers to understand and uncover the issue.</p>
+<h2>Start by asking questions.</h2>
+<p>So, how would you test without a starter? Or, say, an outline of everything you need to test?</p>
+<p>You start by asking.</p>
+<p>Ask the project lead about the app. Ask the developer. Ask anyone. What should the app perform and what is its purpose? What should the app be serving its customers? Who is the user, and what should they be able to accomplish?</p>
+<p>Are there rules, restrictions, or role-based permissions? Are there known limitations? Is this feature already finished, or is it still in progress?</p>
+<p>These questions matter because when there are no test cases, your first job isn&#39;t just to test—it&#39;s to pull together the context you were never given.</p>
+<h2>If testing is urgent, test gradually.</h2>
+<p>But what if testing right now is urgent?</p>
+<p>Then you test exploratory. Gradually. Carefully. And you take notes.</p>
+<p>Start with the most obvious flow first. Login. Open the page. Click the main buttons. Submit a form. Check if data is saved. Move through the system like a real user, observe what happens, and then document the flow.</p>
+<p>But wait, haven&#39;t I said anything previously about exploratory testing?</p>
+<p>Well, initially, exploratory testing is inevitable when you have zero documentation. But it shouldn&#39;t always stay as exploratory. Testing needs structure too.</p>
+<p>If you keep testing randomly every time, you will end up with scattered notes, repeated effort, missed coverage, and bugs that are a nightmare to reproduce.</p>
+<p>How to do this? Start with exploratory first. Give yourself a week or two to familiarize yourself with the environment (depending on how huge the system is). And, upon testing, you document your flow. Eventually, those raw notes will naturally become your first version of test cases or a regression checklist.</p>
+<h2>A simple draft outline for you</h2>
+<p>Here is a simple, no-nonsense outline you can use when testing without existing test cases:</p>
+<ul>
+<li>**User Role:** The user role affected or involved in this flow, especially when the system implements Role-Based Access Controls (RBAC).</li>
+<li>**Module / Feature:** Write this in a clear hierarchy: `Module &gt; Feature &gt; Functionality`.</li>
+<li>**Description of the Feature:** Describe what it&#39;s supposed to do. For this, you need to ask your project lead or the developer assigned to the specific feature.</li>
+<li>**Preconditions:** List what must exist before testing (e.g., active accounts, specific settings enabled, pre-created data).</li>
+<li>**Steps to Reproduce:** Write the exact actions you performed. Keep it simple enough that another human can follow it.</li>
+<li>**Expected Result:** Derived directly from the description or the handoff context you gathered.</li>
+<li>**Actual Result:** Write down exactly what happened during testing.</li>
+<li>**Status:** Mark it as Pass, Fail, Blocked, or Needs Clarification.</li>
+<li>**Notes / Evidence:** Drop your screenshots, screen recordings, API responses, or console errors here.</li>
+</ul>
+<p>The goal isn&#39;t to make this perfect on day one. The goal is just to create a starting structure.</p>
+<h2>What better documentation looks like</h2>
+<p>Instead of just writing a vague bug report like: _&quot;Student join is not working.&quot;_</p>
+<p>You can write something much more useful for the team:</p>
+<ul>
+<li>**User Role:** Student</li>
+<li>**Module / Feature:** `Classroom &gt; Join Classroom &gt; Join via Code`</li>
+<li>**Precondition:** Student account exists and is logged in. Classroom code is active.</li>
+<li>**Steps to Reproduce:** Login as student. Go to Classroom page. Click Join Classroom. Enter the classroom code. Submit the request.</li>
+<li>**Expected Result:** Student should be placed in a pending state and the teacher should receive a join request.</li>
+<li>**Actual Result:** Student was redirected back to the dashboard without any pending request shown.</li>
+</ul>
+<p>See the difference? This actually gives the developer a clear path to reproduce the issue. It gives you a record of what was tested, and it saves everyone time.</p>
+<p>When there are no test cases, your documentation becomes the very first test artifact. It becomes the material that future testers can use so they don&#39;t have to start from zero again.</p>
+<p>Exploratory testing helps you discover. Documentation helps you preserve what you discovered. And structure helps you repeat it.</p>
+<h2>Poor handoff affects the whole team.</h2>
+<p>In my experience, a lack of handoff doesn&#39;t just slow down QA. It creates massive confusion for the whole team.</p>
+<p>You might report something as a bug, but the developer says it’s &quot;expected behavior,&quot; and the project lead has a completely different interpretation because the flow was never documented anywhere.</p>
+<p>That’s why, when proper documents are missing, QA has to be extra intentional. Don&#39;t just click around randomly. Don&#39;t just list bugs without context. Instead, slowly build the missing structure _as_ you test.</p>
+<h2>Exploratory testing should be the bridge.</h2>
+<p>Start with exploratory testing for random bug hunting and system discovery. Then, convert those findings into reusable testing artifacts. From there, adopt controlled testing frameworks like Regression testing, Acceptance testing, or testing based on Test Charters to make your testing sessions highly efficient.</p>
+<ul>
+<li>**Exploratory Testing** is great for learning the system and catching unexpected bugs.</li>
+<li>**Regression Testing** is essential to make sure old features don&#39;t break when new code drops.</li>
+<li>**Test Charters** keep your testing sessions focused on a clear, timed scope with specific goals.</li>
+</ul>
+<p>Each one has its place. The mistake is treating exploratory testing as the permanent process.</p>
+<p>It shouldn’t be the only process. It should be the bridge.</p>
+<p>A bridge from confusion to clarity. A bridge from undocumented chaos to structured validation. A bridge from _“please test this”_ to _&quot;this is exactly what was tested, this is what failed, and this is how to fix it.&quot;_</p>
+<h2>Final thought</h2>
+<p>So, how do you test without test cases?</p>
+<p>You ask questions. You explore the system. You document your flow. You define the expected behavior, and you capture the actual behavior. Then, you turn your raw notes into reusable test artifacts.</p>
+<p>Testing without test cases is completely possible. But testing without structure should never be permanent.</p><p>More from <a href="/">Christine Mosqueda</a> — <a href="https://www.linkedin.com/in/christine-mosqueda-ba202b333/" rel="me">LinkedIn</a> · <a href="https://github.com/rocketpuncher1000" rel="me">GitHub</a></p></article></main></div></div>
+  </body>
+</html>

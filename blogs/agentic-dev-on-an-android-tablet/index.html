@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/favicon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="When dedicated PC hardware is out of reach, waiting isn&#39;t the only option. How an Android device, Termux, and cloud AI make agentic development possible—even with limited hardware access." />
+    <meta name="author" content="Christine Mosqueda" />
+    <meta name="creator" content="Christine Mosqueda" />
+    <meta name="publisher" content="Christine Mosqueda" />
+    <meta
+      name="keywords"
+      content="Christine Mosqueda, Tine Mosqueda, Rocket Puncher, System Analyst, user research, workflow design, system requirements, QA validation, product delivery, rocketpuncher1000"
+    />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    <meta name="theme-color" content="#03060c" />
+    <style>
+      :root[data-hide-home-preview] .portfolio-prerender { display: none; }
+      :root[data-persona="christine"][data-theme="dark"] { background-color: #03060c; }
+      :root[data-persona="christine"][data-theme="light"] { background-color: #eef3f9; }
+      :root[data-persona="rocket"] { background-color: #080f1a; }
+    </style>
+    <script>
+      (() => {
+        const inGame = window.location.pathname.toLowerCase().split("/")[1] === "rocket-puncher";
+        let theme = "dark";
+        try {
+          const savedTheme = localStorage.getItem("portfolio-theme");
+          theme = inGame
+            ? "dark"
+            : savedTheme === "light" || savedTheme === "dark" ? savedTheme : "dark";
+        } catch {
+          theme = "dark";
+        }
+        document.documentElement.dataset.persona = inGame ? "rocket" : "christine";
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.dataset.hideHomePreview = "";
+        const themeColor = document.querySelector('meta[name="theme-color"]');
+        if (themeColor) {
+          themeColor.setAttribute("content", inGame ? "#080f1a" : theme === "light" ? "#eef3f9" : "#03060c");
+        }
+      })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Schibsted+Grotesk:ital,wght@0,400..700;1,400..700&family=Silkscreen:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="canonical" href="https://cmosqueda.vercel.app/blogs/agentic-dev-on-an-android-tablet" />
+
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Christine Mosqueda" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content="Agentic Dev on an Android Tablet: Because My Laptop Was Busy | Christine Mosqueda" />
+    <meta property="og:description" content="When dedicated PC hardware is out of reach, waiting isn&#39;t the only option. How an Android device, Termux, and cloud AI make agentic development possible—even with limited hardware access." />
+    <meta property="og:url" content="https://cmosqueda.vercel.app/blogs/agentic-dev-on-an-android-tablet" />
+    <meta property="og:image" content="https://cmosqueda.vercel.app/og-image.png" />
+    <meta property="og:image:width" content="1730" />
+    <meta property="og:image:height" content="909" />
+    <meta property="og:image:alt" content="Christine Mosqueda, System Analyst" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Agentic Dev on an Android Tablet: Because My Laptop Was Busy | Christine Mosqueda" />
+    <meta name="twitter:description" content="When dedicated PC hardware is out of reach, waiting isn&#39;t the only option. How an Android device, Termux, and cloud AI make agentic development possible—even with limited hardware access." />
+    <meta name="twitter:image" content="https://cmosqueda.vercel.app/og-image.png" />
+    <meta name="twitter:image:alt" content="Christine Mosqueda, System Analyst" />
+
+    <meta name="google-site-verification" content="QbI7vuh-ObKmkkY4kjM714mLfzzXMXVf4gHYoHBJe1I" />
+
+    <title>Agentic Dev on an Android Tablet: Because My Laptop Was Busy | Christine Mosqueda</title>
+
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Agentic Dev on an Android Tablet: Because My Laptop Was Busy","description":"When dedicated PC hardware is out of reach, waiting isn't the only option. How an Android device, Termux, and cloud AI make agentic development possible—even with limited hardware access.","datePublished":"2026-11-06","dateModified":"2026-11-06","author":{"@type":"Person","@id":"https://cmosqueda.vercel.app/#person","name":"Christine Mosqueda","alternateName":["Tine Mosqueda","Rocket Puncher","Christine Reisa Mosqueda","rocketpuncher1000"],"url":"https://cmosqueda.vercel.app/","jobTitle":"System Analyst","image":"https://cmosqueda.vercel.app/og-image.png","sameAs":["https://www.linkedin.com/in/christine-mosqueda-ba202b333/","https://github.com/rocketpuncher1000"]},"mainEntityOfPage":"https://cmosqueda.vercel.app/blogs/agentic-dev-on-an-android-tablet","image":"https://cmosqueda.vercel.app/og-image.png","keywords":["agentic development","orchestration","linux on mobile"]}</script>
+    <script type="module" crossorigin src="/assets/index-DlGQKtrK.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-D7EzU2xh.css">
+    <meta name="twitter:url" content="https://cmosqueda.vercel.app/blogs/agentic-dev-on-an-android-tablet" />
+  <meta property="article:published_time" content="2026-11-06" />
+</head>
+  <body>
+    <div id="root"><div hidden><main><article><p>QA and product systems note by <a href="/">Christine Mosqueda</a></p><h1>Agentic Dev on an Android Tablet: Because My Laptop Was Busy</h1><p>When dedicated PC hardware is out of reach, waiting isn&#39;t the only option. How an Android device, Termux, and cloud AI make agentic development possible—even with limited hardware access.</p><p>By Christine Mosqueda · Published 2026-11-06 · 6 min read</p><h2>Having a personal computer is great—and considered a necessity nowadays.</h2>
+<p>Not everyone has their own machine.</p>
+<p>Owning one is already a big deal, and getting one is tough, especially when hardware prices keep climbing.</p>
+<p>The ideal PC setup (especially if you work in IT or you&#39;re a tech nerd) is familiar: your own desk, a dedicated machine with plenty of RAM, dual monitors, and hours of uninterrupted time to break and build things.</p>
+<p>In real life, especially in the Philippines? That laptop is often shared family territory.</p>
+<p>In my case, whenever family members need to borrow the laptop for schoolwork, an urgent errand, or something they need to get done, I gladly hand it over. It makes total sense—they need it for essential tasks, while I’m usually just doing casual side project tinkering and self-learning. My unspoken rule was simple: wait until they&#39;re done, and then I get my turn.</p>
+<p>_Except recently, I ran into a self-inflicted dilemma brought on by my own impulsiveness._</p>
+<p>I subscribed to the Google AI Pro plan.</p>
+<p>So far, my experience with it has been a blast. It makes building, experimenting, and iterating on side projects genuinely fun and fast. But that created a brand-new friction: **how do I make sure this subscription doesn’t go to waste?**</p>
+<p>I paid for it, so naturally, I want to use it as much as I can. Waiting around for the laptop to be free meant watching active subscription days tick away while doing nothing.</p>
+<p>Given my limited hardware access, I caught myself looking at my Android tablet and thinking: *why not just do agentic development on this?*</p>
+<p>&gt; You don’t need a beefy desktop rig just to run modern AI workflows. The heavy reasoning happens on cloud servers—your device only needs to manage project files, run a runtime, and talk to an API.</p>
+<h2>The mobile harness trap versus the raw terminal.</h2>
+<p>Naturally, the first question was whether this was even possible.</p>
+<p>I started digging around and immediately ran into mobile harness apps. Most of them are slick chat-based UIs designed to mimic development environments on Android. While they look clean, they just didn’t fit my workflow.</p>
+<p>Agentic development isn&#39;t just chatting back and forth with an LLM in a text box. It is a genuine feedback loop:</p>
+<ul>
+<li>The agent inspects your repository and checks dependencies.</li>
+<li>It modifies your actual source files across directories.</li>
+<li>It runs local build scripts, linters, or tests in a real shell.</li>
+<li>It reads whatever errors pop up in `stderr` and iteratively fixes them.</li>
+</ul>
+<p>A chat bubble can&#39;t run your build scripts or manage git branches cleanly. You don&#39;t just need an AI interface; you need an actual POSIX-like command line.</p>
+<p>That search led me past mobile UI wrappers and straight into **Termux**—an open-source app that brings a powerful, Linux-like CLI environment directly to Android.</p>
+<h2>Wait, do I need to root my Android device?</h2>
+<p>Short answer: definitely not.</p>
+<p>It is easy to assume that running Linux tools on mobile requires voiding your warranty, unlocking bootloaders, or risking a bricked device.</p>
+<p>Rooting gives you absolute access to Android’s root partition (`/system`, `/data`), but your coding projects don&#39;t need to mess with phone kernels or hardware internals. Cloud-based agents only need: 1. A safe space to store and edit project files. 2. Standard tools like Git and Node.js. 3. An outbound internet connection to reach cloud APIs.</p>
+<p>Termux provides all of that entirely inside an unprivileged user sandbox. Your device remains secure, your banking apps keep working, and you still get a proper development shell.</p>
+<p>```mermaid flowchart TB subgraph remote[Cloud Intelligence Layer] cloudAPI[Cloud AI Model / APIs] end</p>
+<p>subgraph tablet[Android Tablet Environment] subgraph termux[Termux Shell: No Root Required] agent[AI CLI Agent] runtime[Node.js &amp; NPM Runtime] repo[Your Cloned Project Files] end user[You + Bluetooth Keyboard / Touch] end</p>
+<p>user --&gt; agent agent &lt;--&gt;|Prompts &amp; Tool Calls| cloudAPI agent --&gt; runtime runtime --&gt; repo</p>
+<p>```</p>
+<p>Because the cloud models do the heavy cognitive lifting, the tablet stays cool, battery drain remains manageable, and the terminal stays responsive.</p>
+<h2>Setting it up step-by-step.</h2>
+<p>Setting up Termux for a Node.js project is surprisingly clean once you know which version to grab and how to avoid the common mobile pitfalls.</p>
+<h3>1. Grab Termux from F-Droid (Not the Play Store)</h3>
+<p>This is the most critical first step. The Google Play Store build of Termux has been deprecated for a long time due to legacy Android OS policies. If you install it from Google Play, your package mirrors will fail immediately.</p>
+<p>Download the latest APK directly from [F-Droid](https://f-droid.org/en/packages/com.termux/) or from the [Termux GitHub Releases](https://github.com/termux/termux-app/releases).</p>
+<p>Once installed, open the app, update your packages, and grant storage permissions:</p>
+<p>```bash # Update repository mirrors and base packages pkg update &amp;&amp; pkg upgrade -y</p>
+<p># Grant storage access to your device&#39;s shared folders termux-setup-storage</p>
+<p>```</p>
+<p>Running `termux-setup-storage` creates a `~/storage` symlink folder inside Termux, which lets you easily share files with Android&#39;s internal storage if you ever need to inspect assets or preview files externally.</p>
+<h3>2. Install Node.js, npm, and Build Tools</h3>
+<p>Since the side project I ported over is built on Node.js, getting `node` and `npm` running was priority number one.</p>
+<p>In native Termux, you can install everything in one go:</p>
+<p>```bash pkg install nodejs-lts git build-essential -y</p>
+<p>```</p>
+<p>`build-essential` is vital here. Many npm packages compile native C/C++ bindings during installation, and having standard compiler tools available prevents unexpected install crashes.</p>
+<p>Verify that both runtimes are healthy:</p>
+<p>```bash node -v npm -v</p>
+<p>```</p>
+<h3>3. Clone your project</h3>
+<p>For the best file read/write performance with AI agents and npm builds, clone your project directly inside Termux’s native home directory:</p>
+<p>```bash # Clone directly into Termux private storage git clone [https://github.com/your-username/your-node-project.git](https://github.com/your-username/your-node-project.git) cd your-node-project</p>
+<p># Install dependencies and test your build npm install npm test</p>
+<p>```</p>
+<p>*(Note: If you plan to run specialized agent binaries that are strictly compiled for Linux x64—such as experimental Google CLI binaries like `agy`—you can install an Ubuntu PRoot container with `pkg install proot-distro`, set up an Ubuntu environment, and use `box64` as an x64-to-ARM64 translation layer. For standard Node.js projects, native Termux is faster and simpler.)*</p>
+<h2>The troubleshooting log: Snags I hit and how to fix them.</h2>
+<p>Things rarely work on the very first try when tinkering with mobile environments. Here are the exact errors I encountered and how to resolve them:</p>
+<h3>&quot;Cannot run pkg install as root user&quot;</h3>
+<p>If you experiment with an Ubuntu container via `proot-distro` to run specific x64 tools and type `pkg install`, Termux blocks the command.</p>
+<ul>
+<li>**Why it happens:** Your shell prompt starts with `root@...` because you are inside the Ubuntu container. The `pkg` command is specific to native Termux, whereas Ubuntu uses `apt`.</li>
+<li>**The fix:** Use Ubuntu&#39;s native package manager instead:</li>
+<p>```bash apt update &amp;&amp; apt install &lt;package-name&gt; -y</p>
+</ul>
+<p>```</p>
+<p>*(If you ran `su` inside native Termux by mistake, simply type `exit` to get back to your standard `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/favicon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="When dedicated PC hardware is out of reach, waiting isn&#39;t the only option. How an Android device, Termux, and cloud AI make agentic development possible—even with limited hardware access." />
+    <meta name="author" content="Christine Mosqueda" />
+    <meta name="creator" content="Christine Mosqueda" />
+    <meta name="publisher" content="Christine Mosqueda" />
+    <meta
+      name="keywords"
+      content="Christine Mosqueda, Tine Mosqueda, Rocket Puncher, System Analyst, user research, workflow design, system requirements, QA validation, product delivery, rocketpuncher1000"
+    />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    <meta name="theme-color" content="#03060c" />
+    <style>
+      :root[data-hide-home-preview] .portfolio-prerender { display: none; }
+      :root[data-persona="christine"][data-theme="dark"] { background-color: #03060c; }
+      :root[data-persona="christine"][data-theme="light"] { background-color: #eef3f9; }
+      :root[data-persona="rocket"] { background-color: #080f1a; }
+    </style>
+    <script>
+      (() => {
+        const inGame = window.location.pathname.toLowerCase().split("/")[1] === "rocket-puncher";
+        let theme = "dark";
+        try {
+          const savedTheme = localStorage.getItem("portfolio-theme");
+          theme = inGame
+            ? "dark"
+            : savedTheme === "light" || savedTheme === "dark" ? savedTheme : "dark";
+        } catch {
+          theme = "dark";
+        }
+        document.documentElement.dataset.persona = inGame ? "rocket" : "christine";
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.dataset.hideHomePreview = "";
+        const themeColor = document.querySelector('meta[name="theme-color"]');
+        if (themeColor) {
+          themeColor.setAttribute("content", inGame ? "#080f1a" : theme === "light" ? "#eef3f9" : "#03060c");
+        }
+      })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Schibsted+Grotesk:ital,wght@0,400..700;1,400..700&family=Silkscreen:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="canonical" href="https://cmosqueda.vercel.app/blogs/agentic-dev-on-an-android-tablet" />
+
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Christine Mosqueda" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content="Agentic Dev on an Android Tablet: Because My Laptop Was Busy | Christine Mosqueda" />
+    <meta property="og:description" content="When dedicated PC hardware is out of reach, waiting isn&#39;t the only option. How an Android device, Termux, and cloud AI make agentic development possible—even with limited hardware access." />
+    <meta property="og:url" content="https://cmosqueda.vercel.app/blogs/agentic-dev-on-an-android-tablet" />
+    <meta property="og:image" content="https://cmosqueda.vercel.app/og-image.png" />
+    <meta property="og:image:width" content="1730" />
+    <meta property="og:image:height" content="909" />
+    <meta property="og:image:alt" content="Christine Mosqueda, System Analyst" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Agentic Dev on an Android Tablet: Because My Laptop Was Busy | Christine Mosqueda" />
+    <meta name="twitter:description" content="When dedicated PC hardware is out of reach, waiting isn&#39;t the only option. How an Android device, Termux, and cloud AI make agentic development possible—even with limited hardware access." />
+    <meta name="twitter:image" content="https://cmosqueda.vercel.app/og-image.png" />
+    <meta name="twitter:image:alt" content="Christine Mosqueda, System Analyst" />
+
+    <meta name="google-site-verification" content="QbI7vuh-ObKmkkY4kjM714mLfzzXMXVf4gHYoHBJe1I" />
+
+    <title>Agentic Dev on an Android Tablet: Because My Laptop Was Busy | Christine Mosqueda</title>
+
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Agentic Dev on an Android Tablet: Because My Laptop Was Busy","description":"When dedicated PC hardware is out of reach, waiting isn't the only option. How an Android device, Termux, and cloud AI make agentic development possible—even with limited hardware access.","datePublished":"2026-11-06","dateModified":"2026-11-06","author":{"@type":"Person","@id":"https://cmosqueda.vercel.app/#person","name":"Christine Mosqueda","alternateName":["Tine Mosqueda","Rocket Puncher","Christine Reisa Mosqueda","rocketpuncher1000"],"url":"https://cmosqueda.vercel.app/","jobTitle":"System Analyst","image":"https://cmosqueda.vercel.app/og-image.png","sameAs":["https://www.linkedin.com/in/christine-mosqueda-ba202b333/","https://github.com/rocketpuncher1000"]},"mainEntityOfPage":"https://cmosqueda.vercel.app/blogs/agentic-dev-on-an-android-tablet","image":"https://cmosqueda.vercel.app/og-image.png","keywords":["agentic development","orchestration","linux on mobile"]}</script>
+    <script type="module" crossorigin src="/assets/index-DlGQKtrK.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-D7EzU2xh.css">
+    <meta name="twitter:url" content="https://cmosqueda.vercel.app/blogs/agentic-dev-on-an-android-tablet" />
+  <meta property="article:published_time" content="2026-11-06" />
+</head>
+  <body>
+     user prompt.)*</p>
+<h3>&quot;npm: command not found&quot; (Even though Node is installed)</h3>
+<p>This can be confusing: you run `node -v` and see a version number, but typing `npm -v` throws `command not found`.</p>
+<ul>
+<li>**Why it happens:**</li>
+<p>1. Inside an Ubuntu container, Ubuntu’s default repository splits `nodejs` and `npm` into separate packages. 2. Inside native Termux, the shell might not have indexed the path to the newly installed binary yet.</p>
+</ul>
+<ul>
+<li>**The fix:**</li>
+<li>If you are inside Ubuntu, install npm explicitly:</li>
+<p>```bash apt update &amp;&amp; apt install npm -y</p>
+</ul>
+<p>```</p>
+<ul>
+<li>If you are in native Termux, force the shell to refresh its binary hash cache:</li>
+<p>```bash hash -r npm -v</p>
+</ul>
+<p>```</p>
+<h2>A different kind of focus.</h2>
+<p>Is coding on a tablet screen 100% as plush as sitting in front of a wide-screen laptop with a mechanical keyboard?</p>
+<p>Of course not. Using an on-screen touch keyboard for terminal commands gets tedious, so pairing a compact Bluetooth keyboard makes a huge difference.</p>
+<p>*But there is something surprisingly refreshing about the workflow.*</p>
+<p>On a laptop, it’s so easy to drown in distractions—dozens of open browser tabs, music apps, background notifications, and five different editor panes. On an Android tablet running Termux in full screen, it&#39;s just you, a dark terminal, and your codebase.</p>
+<p>It&#39;s quiet, straightforward, and lets you focus.</p>
+<p>You review your code, run your agentic workflow, inspect the diffs, and push your commits. Best of all: my family gets the laptop whenever they need it, my Google AI subscription stays active and useful, and I still get to keep building whatever project is on my mind.</p>
+<p>A hardware bottleneck shouldn&#39;t be your reason to stop building great things that make impact.</p>
+<h2>References</h2>
+<ul>
+<li>[Termux Official Documentation &amp; Guides](https://termux.dev/en/)</li>
+<li>[Termux on F-Droid](https://f-droid.org/en/packages/com.termux/)</li>
+<li>[Termux App Repository on GitHub](https://github.com/termux/termux-app)</li>
+<li>[PRoot Distro Documentation](https://github.com/termux/proot-distro)</li>
+<li>[NodeSource Node.js Binary Distributions](https://github.com/nodesource/distributions)</li>
+</ul><p>More from <a href="/">Christine Mosqueda</a> — <a href="https://www.linkedin.com/in/christine-mosqueda-ba202b333/" rel="me">LinkedIn</a> · <a href="https://github.com/rocketpuncher1000" rel="me">GitHub</a></p></article></main></div></div>
+  </body>
+</html>
