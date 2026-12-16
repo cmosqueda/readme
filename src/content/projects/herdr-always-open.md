@@ -13,7 +13,7 @@ workflow:
 details:
   - label: "Tool"
     value: "Herdr desktop"
-order: 4
+order: 0
 draft: false
 ---
 

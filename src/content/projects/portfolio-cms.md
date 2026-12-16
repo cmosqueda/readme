@@ -25,7 +25,7 @@ details:
     value: "GitHub → Vercel"
   - label: "Database required"
     value: "None"
-order: 1
+order: 2
 draft: false
 ---
 

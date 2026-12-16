@@ -13,7 +13,7 @@ workflow:
 details:
   - label: "Tech-stack"
     value: "Electron, node.js"
-order: 3
+order: 4
 draft: true
 ---
 

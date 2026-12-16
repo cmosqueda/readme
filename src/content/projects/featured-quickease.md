@@ -22,7 +22,7 @@ details:
     value: "77.95"
   - label: "Test Coverage"
     value: "Iterative/Regression"
-order: 2
+order: 3
 draft: false
 ---
 
