@@ -112,7 +112,7 @@ export default function MermaidDiagram({ chart }: { chart: string }) {
         securityLevel: "strict",
         look,
         theme: "base",
-        fontFamily: '"Space Grotesk", system-ui, -apple-system, sans-serif',
+        fontFamily: '"JetBrains Mono", ui-monospace, monospace',
         flowchart: {
           curve: "rounded",
           padding: 18,
@@ -122,7 +122,7 @@ export default function MermaidDiagram({ chart }: { chart: string }) {
           subGraphTitleMargin: { top: 10, bottom: 10 },
         },
         themeVariables: {
-          fontFamily: '"Space Grotesk", system-ui, -apple-system, sans-serif',
+          fontFamily: '"JetBrains Mono", ui-monospace, monospace',
           fontSize: "13.5px",
           darkMode: dark,
           background: "transparent",
