@@ -1,4 +1,4 @@
-const SITE_URL = "https://cmosqueda.vercel.app";
+const SITE_URL = "https://rocketpuncher.vercel.app";
 const DEFAULT_IMAGE = `${SITE_URL}/og-image.png`;
 
 type PageSeo = {

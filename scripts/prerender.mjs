@@ -2,7 +2,7 @@ import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import matter from "gray-matter";
 
-const siteUrl = "https://cmosqueda.vercel.app";
+const siteUrl = "https://rocketpuncher.vercel.app";
 const root = process.cwd();
 const dist = path.join(root, "dist");
 
@@ -104,15 +104,15 @@ const person = {
 };
 const personSchema = {
   "@context": "https://schema.org", "@graph": [
-    { ...person, description: "Christine Mosqueda, known as Tine Mosqueda and Rocket Puncher, is a System Analyst specializing in user research, workflow design, system requirements, QA validation, and product delivery.", knowsAbout: ["User Research", "Workflow Design", "System Requirements", "QA Validation", "Product Delivery", "System Design"] },
-    { "@type": "WebSite", "@id": `${siteUrl}/#website`, url: `${siteUrl}/`, name: "Christine Mosqueda | System Analyst Portfolio", author: { "@id": `${siteUrl}/#person` }, publisher: { "@id": `${siteUrl}/#person` } },
-    { "@type": "ProfilePage", "@id": `${siteUrl}/#profile`, url: `${siteUrl}/`, name: "Christine Mosqueda | System Analyst Portfolio", about: { "@id": `${siteUrl}/#person` }, mainEntity: { "@id": `${siteUrl}/#person` } },
+    { ...person, description: "Christine Mosqueda is a System Analyst, also known by the pseudonym Rocket Puncher, specializing in user research, workflow design, system requirements, QA validation, and product delivery.", knowsAbout: ["User Research", "Workflow Design", "System Requirements", "QA Validation", "Product Delivery", "System Design"] },
+    { "@type": "WebSite", "@id": `${siteUrl}/#website`, url: `${siteUrl}/`, name: "Christine Mosqueda (Rocket Puncher) | System Analyst", author: { "@id": `${siteUrl}/#person` }, publisher: { "@id": `${siteUrl}/#person` } },
+    { "@type": "ProfilePage", "@id": `${siteUrl}/#profile`, url: `${siteUrl}/`, name: "Christine Mosqueda (Rocket Puncher) | System Analyst", about: { "@id": `${siteUrl}/#person` }, mainEntity: { "@id": `${siteUrl}/#person` } },
   ],
 };
 
 const homeBody = `<main class="portfolio-prerender">
   <h1>Christine Mosqueda</h1>
-  <p>System Analyst</p>
+  <p>System Analyst, also known as Rocket Puncher</p>
   <p>I map how people actually work, turn what I learn into product requirements, and test what gets built.</p>
   <p><a href="/rocket-puncher">Play Rocket Puncher</a></p>
   <h2 id="projects">Selected work</h2>
@@ -124,8 +124,8 @@ const homeBody = `<main class="portfolio-prerender">
   <p><a href="/art-gallery">Art gallery</a></p>
 </main>`;
 await writeFile(path.join(dist, "index.html"), pageHtml(template, {
-  title: "Christine Mosqueda | System Analyst",
-  description: "Selected projects and writing by Christine Mosqueda, a System Analyst working across user research, workflow design, requirements, and QA.",
+  title: "Christine Mosqueda (Rocket Puncher) | System Analyst",
+  description: "Portfolio of Christine Mosqueda, a System Analyst who also goes by the pseudonym Rocket Puncher: user research, workflow design, system requirements, QA, and product delivery.",
   pathname: "/", body: homeBody, schema: personSchema,
 }));
 

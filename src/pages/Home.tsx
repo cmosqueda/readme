@@ -18,8 +18,8 @@ export default function Home() {
 
   useEffect(() => {
     setPageSeo({
-      title: "Christine Mosqueda | System Analyst",
-      description: "Selected projects and writing by Christine Mosqueda, a System Analyst working across user research, workflow design, requirements, and QA.",
+      title: "Christine Mosqueda (Rocket Puncher) | System Analyst",
+      description: "Portfolio of Christine Mosqueda, a System Analyst who also goes by the pseudonym Rocket Puncher: user research, workflow design, system requirements, QA, and product delivery.",
       path: "/",
     });
   }, []);

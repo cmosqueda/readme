@@ -4,15 +4,15 @@ A React + Vite portfolio with Markdown articles and a Git-backed editor.
 
 ## Publishing content
 
-After the one-time configuration below, open `https://cmosqueda.vercel.app/studio`, sign in with the authorized GitHub account, then create or edit an article or featured project. Publishing creates a commit on `main`; Vercel deploys that commit automatically.
+After the one-time configuration below, open `https://rocketpuncher.vercel.app/studio`, sign in with the authorized GitHub account, then create or edit an article or featured project. Publishing creates a commit on `main`; Vercel deploys that commit automatically.
 
 New articles are saved in `src/content/blogs`; featured projects are saved in `src/content/projects`. A checked **Save as draft** field keeps either content type out of the website, sitemap, and SEO output while preserving it in Git.
 
 ## One-time Studio setup
 
-1. In GitHub, create an OAuth App. Its Authorization callback URL must be `https://cmosqueda.vercel.app/api/studio/callback`.
+1. In GitHub, create an OAuth App. Its Authorization callback URL must be `https://rocketpuncher.vercel.app/api/studio/callback`.
 2. In the Vercel project's Production environment, add these variables:
-   - `CMS_SITE_URL=https://cmosqueda.vercel.app`
+   - `CMS_SITE_URL=https://rocketpuncher.vercel.app`
    - `GITHUB_OAUTH_CLIENT_ID` — the OAuth App client ID
    - `GITHUB_OAUTH_CLIENT_SECRET` — the OAuth App client secret
    - `CMS_ADMIN_GITHUB_LOGIN=rocketpuncher1000`
